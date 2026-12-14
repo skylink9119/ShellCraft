@@ -1,10 +1,15 @@
-# ShellCraft · v0.6.2
+# ShellCraft · v0.6.3
 
 ShellCraft 是一款面向 macOS、Windows 和 Linux 的开源桌面 SSH 客户端。可以在同一个工作区管理会话、分屏运行终端、通过 SFTP 编辑远程文件、查看主机监控和配置端口转发。AI 助手按需启用。
 
 [从源码启动](#从源码启动) · [打包说明](#三端打包与交付) · [三平台检查结果](https://github.com/skylink9119/ShellCraft/actions/workflows/check.yml)
 
 [0.6.2 复审与历次修复记录](docs/audit-fixes.md)　·　[MIT 许可证](LICENSE)　·　[架构设计与目录树](docs/architecture.md)　·　[Tauri IPC 契约与 AI 流式事件](docs/ipc.md)　·　[三端检查工作流](.github/workflows/check.yml)　·　[安装包工作流](.github/workflows/release.yml)
+
+## 0.6.3 更新
+
+- 终端中的半块字符二维码（如 `qrencode -t ANSIUTF8`）按正方形显示，固定为白底黑码并留出白边。字体行高和终端主题仍适用于其他内容。
+- 识别在本地完成，只重绘图案，不解码。选中文字时显示原始字符，取消选择后恢复。若窗口过窄导致二维码换行，请加宽窗口并重新输出。
 
 ## 0.6.2 更新
 
@@ -128,7 +133,7 @@ APPLE_SIGNING_IDENTITY=- pnpm tauri build --bundles app
 | 项目 | 结果 |
 |---|---|
 | macOS arm64，Node 24.24.0、pnpm 11.25.0、Rust 1.100.1 | 锁文件安装、TS 严格检查、Vite 生产构建、Cargo fmt / check / Clippy / test 通过 |
-| Vitest | 9 个测试文件，56 项通过。包含三平台凭据日志、旧版偏好合并、15 组按钮配色、三种侧栏在黑白背景上的辅助文字对比度及既有交互回归 |
+| Vitest | 10 个测试文件，61 项通过。包含二维码点阵与误判保护、三平台凭据日志、旧版偏好合并、15 组按钮配色、三种侧栏在黑白背景上的辅助文字对比度及既有交互回归 |
 | Rust 常规测试 | 39 项通过。新增冲突指纹列表、阻断连接、拒绝强制确认、移除与恢复测试，保留编辑器属主和权限保护 |
 | 0.6.2 外部集成 | 4 项默认跳过的用例已单独执行，全部通过。涵盖 Agent、Keychain、回环 SSH 与三容器 SFTP，含 `0000 → 0600`、`0200 → 0640` 权限恢复 |
 | 0.6.2 原生窗口 | 在 1210 和 960 像素宽下各检查 60 组外观。5 个页签含回环 SSH，侧栏拖动与收起、欢迎页悬停、活动日志通过。另在 820×540 打开 SFTP 和深色编辑器并切到浅色 |

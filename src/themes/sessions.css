@@ -683,3 +683,20 @@ select,
 .ptyHost .xterm .xterm-viewport {
   background-color: var(--terminal-bg);
 }
+
+/* Keep the original xterm cells selectable and its scrollback intact. */
+.ptyHost .terminalQr {
+  position: absolute;
+  z-index: 2;
+  background: var(--terminal-bg);
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.ptyHost .xterm-screen .terminalQr canvas {
+  position: static;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  image-rendering: pixelated;
+}

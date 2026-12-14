@@ -1,3 +1,4 @@
+import { attachQr } from './qr'
 import { cwd } from '../../stores/files'
 import { oscPath } from '../../utils/files'
 import { targets, register, dispatch, input } from '../../stores/ops'
@@ -52,6 +53,7 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
     return true
   })
   terminal.open(element)
+  const detachQr = attachQr(terminal)
   const os = useWorkspace.getState().env?.os ?? fallbackOS
   let paneId = '',
     dead = false,
@@ -289,6 +291,7 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
       element.removeEventListener('paste', blockPaste, true)
       element.removeEventListener('contextmenu', context, true)
       if (paneId) void call('pty_close', { paneId }).catch(() => {})
+      detachQr?.()
       terminal.dispose()
     },
   }

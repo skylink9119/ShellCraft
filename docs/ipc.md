@@ -2,7 +2,7 @@
 
 [架构与目录树](architecture.md) · [前端类型](../src/types/ipc.ts) · [Rust 注册入口](../src-tauri/src/lib.rs)
 
-## 0.6.2 已注册命令
+## 0.6.3 已注册命令
 
 除终端二进制写入外，前端通过 `src/utils/ipc.ts` 的 `call` 调用。命令名使用 snake_case，参数和返回字段使用 camelCase。返回 Promise 成功时直接解包数据，失败时拒绝并返回错误码字符串。实时监控和文件传输通过 monitor:sample 与 sftp:progress 推送。窗口最小化、最大化、关闭、拖动及尺寸监听走 Tauri 原生 API。
 

@@ -1,6 +1,6 @@
 # ShellCraft 架构设计与目录树
 
-**版本 0.6.2**　[启动与验证](../README.md) · [Command、Channel 和 Event 契约](ipc.md)
+**版本 0.6.3**　[启动与验证](../README.md) · [Command、Channel 和 Event 契约](ipc.md)
 
 当前版本提供本机环境检查、凭证管理、OpenSSH 配置导入、多级 SSH 连接、端口转发、原位重连、多分屏、实时监控、快捷命令、广播、SFTP、文件编辑和 AI 运维助手。只有明确点击导入时才读取配置正文。
 
@@ -43,7 +43,7 @@ ShellCraft/
 │   │   ├── ai/                       Assistant 内联框和对话抽屉，Settings 模型配置
 │   │   ├── files/                    Files、Queue、Change、Editor
 │   │   ├── ops/                      监控条、进程、命令抽屉、广播、端口转发
-│   │   ├── terminal/                 Terminals 分屏，engine 终端引擎，Appearance 偏好
+│   │   ├── terminal/                 Terminals 分屏，engine 终端引擎，qr 二维码绘制，Appearance 偏好
 │   │   └── Landscape.tsx             一次绘制的本地 Canvas 山景
 │   ├── hooks/useWorkspace.ts         键盘事件与动作分发
 │   ├── stores/workspace.ts           非敏感偏好、页签、检查结果和日志
