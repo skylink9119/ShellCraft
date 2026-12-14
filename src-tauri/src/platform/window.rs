@@ -20,7 +20,8 @@ pub fn open(app: &tauri::App) -> tauri::Result<()> {
         .decorations(true)
         .hidden_title(true)
         .title_bar_style(tauri::TitleBarStyle::Overlay)
-        .traffic_light_position(tauri::LogicalPosition::new(13., 15.));
+        // Tao applies a title-bar inset. AppKit measures y=21 for a 23pt inset.
+        .traffic_light_position(tauri::LogicalPosition::new(14., 23.));
     #[cfg(not(target_os = "macos"))]
     let builder = builder
         .decorations(false)

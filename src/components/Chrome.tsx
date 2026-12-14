@@ -8,7 +8,7 @@ import { useMonitor } from '../stores/monitor'
 import { fuzzy } from '../utils/layout'
 import { start, sessionPage } from '../stores/sessions'
 import { ArrowRightLeft, Radio, ListChecks, Columns2, Rows2 } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Tree } from './sessions/Tree'
 import { useSessions } from '../stores/sessions'
 import { blank } from '../types/session'
@@ -124,15 +124,28 @@ export function TitleBar() {
     prefs = usePreferences()
   const casting = useOps((s) => s.broadcast.length > 0)
   const current = useRef<HTMLButtonElement>(null)
-  useEffect(() => void current.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' }), [page])
+  useLayoutEffect(() => {
+    const tab = current.current?.parentElement
+    const strip = tab?.parentElement
+    if (!strip || !tab) return
+    // Keep the whole active tab in view when resizing the sidebar or window.
+    const reveal = () => tab.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    reveal()
+    const observer = new ResizeObserver(reveal)
+    observer.observe(strip)
+    return () => observer.disconnect()
+  }, [page])
+  const macOverlay = desktop && os === 'macos'
   return (
     <header
-      className={'titlebar flex items-center ' + (desktop && os === 'macos' ? 'overlay' : '')}
+      className={'titlebar flex items-center ' + (macOverlay && !prefs.sidebar ? 'overlay' : '')}
       data-tauri-drag-region
     >
-      <Tool name="切换侧栏" active={prefs.sidebar} onClick={() => perform('sidebar')}>
-        <PanelLeft />
-      </Tool>
+      {!prefs.sidebar && (
+        <Tool name="切换侧栏" active={false} onClick={() => perform('sidebar')}>
+          <PanelLeft />
+        </Tool>
+      )}
       <div className="tabs flex">
         {tabs.map((p) => {
           const session = sessions[sessionIdOf(p)]
@@ -225,6 +238,8 @@ export function TitleBar() {
 }
 export function Sidebar() {
   const { go, page } = useWorkspace()
+  const os = useOS()
+  const macOverlay = desktop && os === 'macos'
   function item(p: keyof typeof pages) {
     const { icon: Icon, name } = pages[p]
     return (
@@ -242,24 +257,47 @@ export function Sidebar() {
   }
   return (
     <aside className="flex flex-col">
-      <div className="brand">
-        <span>
-          <Terminal />
-        </span>
-        ShellCraft
+      <div
+        className={'sideTop flex items-center ' + (macOverlay ? 'overlay' : '')}
+        data-tauri-drag-region
+      >
+        {!macOverlay && (
+          <div className="brand compact" data-tauri-drag-region>
+            <span>
+              <Terminal />
+            </span>
+            ShellCraft
+          </div>
+        )}
+        <div className="grow self-stretch" data-tauri-drag-region />
+        <Tool name="切换侧栏" active onClick={() => perform('sidebar')}>
+          <PanelLeft />
+        </Tool>
       </div>
-      {item('welcome')}
-      <hr />
-      <Tree />
-      <hr />
-      <button className="nav" onClick={() => openDialog({ kind: 'forwards' })}>
-        <ArrowRightLeft />
-        端口转发
-      </button>
-      {item('system')}
-      {item('security')}
-      {item('shortcuts')}
-      {item('settings')}
+      {macOverlay && (
+        <div className="brand" data-tauri-drag-region>
+          <span>
+            <Terminal />
+          </span>
+          ShellCraft
+        </div>
+      )}
+      <div className="sideBody flex flex-col min-h-0 grow">
+        {item('welcome')}
+        <hr />
+        <Tree />
+        <hr />
+        <div className="sideFoot">
+          <button className="nav" onClick={() => openDialog({ kind: 'forwards' })}>
+            <ArrowRightLeft />
+            端口转发
+          </button>
+          {item('system')}
+          {item('security')}
+          {item('shortcuts')}
+          {item('settings')}
+        </div>
+      </div>
     </aside>
   )
 }
@@ -318,8 +356,8 @@ export function ActivityLog() {
         {lines.map(({ at, tag, text, error }, i) => (
           <div key={i} className={error ? 'bad' : ''}>
             <time>{at}</time>
-            <span>{tag}</span>
-            {text}
+            <span className="logTag">{tag}</span>
+            <span className="logText">{text}</span>
           </div>
         ))}
         {!lines.length && <time>暂无活动</time>}

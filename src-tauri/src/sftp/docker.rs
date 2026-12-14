@@ -88,13 +88,28 @@ async fn exercise() {
     let h = create(s, &path).await.unwrap();
     s.write(&h, 0, b"old\r\n".to_vec()).await.unwrap();
     s.close(h).await.unwrap();
-    change(
-        s,
-        &posix(&home).unwrap(),
-        Change::Chmod { name, mode: 0o640 },
-    )
-    .await
-    .unwrap();
+    let base = posix(&home).unwrap();
+    for mode in [0o000, 0o600, 0o200, 0o640] {
+        change(
+            s,
+            &base,
+            Change::Chmod {
+                name: name.clone(),
+                mode,
+            },
+        )
+        .await
+        .unwrap();
+        let attrs = s.lstat(&path).await.unwrap().attrs;
+        assert_eq!(attrs.permissions.unwrap() & 0o777, mode);
+        if mode & 0o400 == 0 {
+            assert!(matches!(
+                s.open(&path, OpenFlags::READ, FileAttributes::empty()).await,
+                Err(Error::Status(st)) if st.status_code == StatusCode::PermissionDenied
+            ));
+        }
+    }
+    eprintln!("Owner recovered permissions after 0000 and 0200");
     let (doc, old) = editor::read(&remote, &path).await.unwrap();
     assert_eq!(
         editor::save(&remote, &path, "new\n", "stale")

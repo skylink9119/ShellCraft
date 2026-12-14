@@ -1,5 +1,5 @@
 import { useColorMode } from '../../themes/appearance'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { basicSetup } from 'codemirror'
 import { EditorView } from '@codemirror/view'
 import { Compartment, EditorState } from '@codemirror/state'
@@ -42,6 +42,7 @@ export default function Editor({ id, path, close }: { id: string; path: string; 
     [message, say] = useState('')
   const modeSeq = useRef(0)
   const light = useColorMode() === 'light'
+  const lightRef = useRef(light)
   const colors = useRef(new Compartment())
   const mac = useOS() === 'macos'
   useEffect(() => {
@@ -62,7 +63,7 @@ export default function Editor({ id, path, close }: { id: string; path: string; 
           doc: doc.text,
           extensions: [
             basicSetup,
-            colors.current.of([]),
+            colors.current.of(lightRef.current ? [] : oneDark),
             EditorState.readOnly.of(!doc.atomic),
             EditorView.editable.of(doc.atomic),
             syntax.current.of(extension),
@@ -90,7 +91,8 @@ export default function Editor({ id, path, close }: { id: string; path: string; 
       el.close()
     }
   }, [id, path])
-  useEffect(() => {
+  useLayoutEffect(() => {
+    lightRef.current = light
     const editor = view.current
     if (editor && !loading)
       editor.dispatch({ effects: colors.current.reconfigure(light ? [] : oneDark) })

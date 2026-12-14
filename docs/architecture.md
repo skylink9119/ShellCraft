@@ -1,6 +1,6 @@
 # ShellCraft 架构设计与目录树
 
-**版本 0.6.1**　[启动与验证](../README.md) · [Command、Channel 和 Event 契约](ipc.md)
+**版本 0.6.2**　[启动与验证](../README.md) · [Command、Channel 和 Event 契约](ipc.md)
 
 当前版本提供本机环境检查、凭证管理、OpenSSH 配置导入、多级 SSH 连接、端口转发、原位重连、多分屏、实时监控、快捷命令、广播、SFTP、文件编辑和 AI 运维助手。只有明确点击导入时才读取配置正文。
 
@@ -107,7 +107,7 @@ ShellCraft/
 | 边界 | macOS | Windows | Linux |
 |---|---|---|---|
 | WebView | WKWebView | WebView2 | WebKitGTK 4.1 |
-| 窗口 | Overlay、隐藏标题、原生菜单，左留 78 px | 无边框、自绘最小化 / 还原 / 关闭 | 同 Windows，窗口管理交给桌面环境 |
+| 窗口 | 全高 Sidebar 材质，展开时侧栏顶部预留 78 px，收起时由标签栏预留 | 无边框、自绘最小化 / 还原 / 关闭 | 同 Windows，窗口管理交给桌面环境 |
 | 主修饰键 | ⌘ | Ctrl | Ctrl |
 | 终端复制 / 粘贴 | ⌘C / ⌘V | Ctrl+Shift+C / V | Ctrl+Shift+C / V |
 | 本地路径 | HOME 下的 .ssh/config | USERPROFILE 下的 .ssh\config | HOME 下的 .ssh/config |
@@ -121,7 +121,7 @@ ShellCraft/
 
 ## 保护凭证
 
-**已实现的路径**　界面设置通过 Zustand 的白名单写入 WebView 本地 JSON，包含布局、强调色和两个粘贴 / 复制开关，终端外观独立存放。日志最多 100 条，留在内存。打开应用只检查保险库文件状态。用户点击检查时以保留探测 ID 查询系统库，无条目也表示接口有响应，不代表已经验证写权限。
+**已实现的路径**　界面设置通过 Zustand 的白名单写入 WebView 本地 JSON，包含布局、主题、侧栏毛玻璃、强调色和两个粘贴 / 复制开关，终端外观独立存放。日志最多 100 条，留在内存。打开应用只检查保险库文件状态。用户点击检查时以保留探测 ID 查询系统库，无条目也表示接口有响应，不代表已经验证写权限。
 
 Rust 的 `Credentials::insert` 接收新生成的唯一 ID 与字节串，优先调用原生 API。Linux 遇到服务失败或拒绝访问时使用已解锁 Vault，未解锁则返回 `LOCKED`，待创建或解锁后重试。已有 ID 的读取和删除严格按记录的 backend 路由，避免系统服务恢复后读错位置。应用不自动迁移已有条目。会话 JSON 仅保存 `{id, backend}` 引用，禁止把口令、私钥内容、令牌或 API Key 写进普通配置。
 

@@ -1,6 +1,39 @@
-# ShellCraft 0.6.1 审计修复记录
+# ShellCraft 审计修复记录
 
-本次按 0.6.0 审计报告的 28 个编号逐项处理。H-1 至 H-6、M-1 至 M-14、L-1 至 L-7 已完成代码修复或兼容性处理。L-8 已补齐许可证和发布检查，正式签名与其余平台的原生验证仍待完成。
+## 0.6.2 复审回归与界面排版修复
+
+### 回归修复
+
+- **主机指纹**　`profiles.rs` 按规范地址分组。相同指纹合并，不同指纹保留原始键供核对。仅冲突目标的连接返回 `PIN_CONFLICT`，显式确认也不能绕过。移除后重新归一化，确保列表显示的剩余键可继续移除。
+- **SFTP 权限**　`sftp/mod.rs` 对可读文件仍验证句柄后执行 `fsetstat`。只有只读打开返回 `PermissionDenied` 时才再做 `lstat`，大小、修改时间、权限、属主或属组变化时返回 `FILE_CHANGED`，一致时才调用 `setstat`。路径检查与更新之间仍有竞争窗口。H-5 的编辑器校验保持不变。
+- **编辑器初始主题**　`Editor.tsx` 在文件和语法加载完成时读取最新主题，用相应扩展创建 CodeMirror。主题切换时更新现有编辑器，保留草稿。
+- **凭据日志**　`workspace.ts` 仅在 Linux 显示本地保险库状态。macOS 和 Windows 分别显示 Keychain 与 Credential Manager。
+
+### 布局与实测
+
+全高侧栏和实底工作区独立分栏。侧栏展开时红绿灯安全区在左栏，收起时移到标签栏。顶部高度为 42 个逻辑像素。当前 Tauri 窗口参数是留白，实测 `(14, 21)` 的按钮中心在 `y=19`。校准为 `(14, 23)` 后，AppKit 测得三个按钮中心均为 `y=21`，与折叠钮和标签中心一致。
+
+- 在独立 macOS Tauri 测试窗口打开 5 个页签，包括真实回环 SSH 会话。通过原生鼠标事件将侧栏从 246 拖至 330 像素，标签区与底栏始终从侧栏右边缘开始。
+- 1210×790 和 960×790 各覆盖三主题、五强调色、毛玻璃开关及侧栏展开和收起，共 120 组。工作区保持不透明，窄窗横向滚动可查看各页签名称。检查了欢迎页导入卡和快捷键悬停时的边缘、活动日志版本和 Keychain 文案。
+- 820×540 中通过 SFTP 打开 YAML，观察 CodeMirror 首次插入时已加载暗色主题，随后切换浅色。测试辅助代码隔离于正式应用之外。
+
+### 验证命令与结果
+
+| 命令 | 结果 |
+|---|---|
+| `pnpm typecheck`、`pnpm test`、`pnpm build` | 严格类型检查和生产构建通过，Vitest 56 项通过 |
+| `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check` | 通过 |
+| `cargo check --locked --manifest-path src-tauri/Cargo.toml` | 通过，锁文件只更新 ShellCraft 自身版本 |
+| `cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` | 通过。另对 Windows MSVC x64 和 Linux GNU x64 运行锁定依赖的 `check --tests` 与 Clippy，均通过 |
+| `cargo test --locked --manifest-path src-tauri/Cargo.toml` | 39 项通过，4 项外部测试另行执行 |
+| `cargo test --locked --manifest-path src-tauri/Cargo.toml native_ -- --ignored` | Agent 和 Keychain 临时条目两项通过 |
+| `cargo test --locked --manifest-path src-tauri/Cargo.toml --test loopback -- --ignored` | OpenSSH 回环连接、指纹核查、双 PTY 和重连通过 |
+| `cargo test --locked --manifest-path src-tauri/Cargo.toml docker_stack -- --ignored --nocapture` | 隔离 Linux 虚拟机内的 Compose 三容器通过。确认 `0000`、`0200` 时只读打开被拒，所有者可分别恢复到 `0600`、`0640`。后续原子编辑与转发测试通过 |
+| `APPLE_SIGNING_IDENTITY=- pnpm tauri build --bundles app` | 生成 arm64 应用。两个包版本字段均为 0.6.2，`codesign --verify --deep --strict` 通过。覆盖安装后可执行文件摘要一致，启动成功 |
+
+## 0.6.1 初审修复
+
+按 0.6.0 审计报告的 28 个编号逐项处理。H-1 至 H-6、M-1 至 M-14、L-1 至 L-7 已完成代码修复或兼容性处理。L-8 已补齐许可证和发布检查，正式签名与其余平台的原生验证仍待完成。
 
 ## 升级注意事项
 
@@ -51,7 +84,7 @@
 | L-7 | 新增组件和状态测试，以及 Rust 流式错误、转发拒绝、文件冲突和权限等回归用例。 |
 | L-8 | 采用 [MIT](../LICENSE)，两个项目清单已同步。标签构建增加证书、签名、公证、安装启动和卸载检查。其余验证见下文。 |
 
-## 本轮验证
+## 0.6.1 验证记录
 
 - 32 项 Vitest 和 38 项 Rust 常规测试通过。4 个默认跳过的集成用例另行运行通过，包括 macOS Keychain 临时凭据、Agent 端点、OpenSSH 回环、隔离 Alpine 虚拟机内的 Docker Compose 三容器。
 - macOS arm64 完成 TypeScript 严格检查、Vite 构建、Rust 格式、检查、Clippy 和打包。Windows x64 MSVC 和 Linux x64 GNU 完成 cargo check --tests 与 Clippy。两个 GitHub Actions 工作流通过 actionlint。
@@ -65,4 +98,4 @@
 
 - macOS 使用 APPLE_CERTIFICATE、APPLE_CERTIFICATE_PASSWORD、APPLE_SIGNING_IDENTITY、APPLE_ID、APPLE_PASSWORD、APPLE_TEAM_ID。校验安装包内应用的签名、公证票据和系统评估结果。参见 [Tauri macOS 签名](https://v2.tauri.app/distribute/sign/macos/)。
 - Windows 使用 WINDOWS_PFX_BASE64 和 WINDOWS_PFX_PASSWORD，构建后核实应用、MSI 和 NSIS 的签名及时间戳。参见 [Tauri Windows 签名](https://v2.tauri.app/distribute/sign/windows/)。证书和密码仅放入受保护的 CI Secrets。
-- 本次仅提供 Apple Silicon 临时签名包，未执行 Apple 公证、Windows 签名、远程 CI 或其他桌面平台的原生验收。新增任务在 macOS 临时目录、Windows NSIS 和 Linux DEB 中测试安装、进程存活及移除，并另测凭据库和 Agent 端点。还需在目标桌面确认窗口交互、实际 Agent 登录、Wayland 拖边及其他包格式。
+- 本地构建仅使用 Apple Silicon 临时签名，未执行 Apple 公证、Windows 签名或其他桌面平台的原生验收。新增任务在 macOS 临时目录、Windows NSIS 和 Linux DEB 中测试安装、进程存活及移除，并另测凭据库和 Agent 端点。还需在目标桌面确认窗口交互、实际 Agent 登录、Wayland 拖边及其他包格式。

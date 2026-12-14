@@ -124,42 +124,38 @@ function App() {
   )
   const sideWidth = prefs.sidebar ? Math.max(188, Math.min(maxSide, prefs.width)) : 0
   return (
-    <div
-      className="shell"
-      data-theme={theme}
-      data-glass={glass}
-      data-accent={prefs.accent}
-      style={{ '--sidebar-width': sideWidth + 'px' } as React.CSSProperties}
-    >
+    <div className="shell" data-theme={theme} data-glass={glass} data-accent={prefs.accent}>
       <ResizeEdges />
-      <TitleBar />
-      <BroadcastBar />
-      <div className="flex min-h-0 grow">
-        {prefs.sidebar && (
-          <div className="side" style={{ width: sideWidth }}>
-            <Sidebar />
-            <Splitter axis="width" limit={maxSide} />
-          </div>
-        )}
-        <div className="workspace flex flex-col min-w-0 grow">
-          <Pages />
-          {hasTabs && (
-            <Suspense fallback={<div className="grow" />}>
-              <Terminals />
-            </Suspense>
-          )}
-          <Monitor max={maxMonitor} />
-          <Files max={maxFiles} />
-          {log && (
-            <div className="bottom" style={{ height: Math.max(94, Math.min(maxLog, prefs.height)) }}>
-              <Splitter axis="height" limit={maxLog} />
-              <ActivityLog />
-            </div>
-          )}
+      {prefs.sidebar && (
+        <div className="side" style={{ width: sideWidth }}>
+          <Sidebar />
+          <Splitter axis="width" limit={maxSide} />
         </div>
-        <Snippets max={maxRight} />
+      )}
+      <div className="stage flex flex-col min-w-0 min-h-0 grow">
+        <TitleBar />
+        <BroadcastBar />
+        <div className="flex min-h-0 grow">
+          <div className="workspace flex flex-col min-w-0 grow">
+            <Pages />
+            {hasTabs && (
+              <Suspense fallback={<div className="grow" />}>
+                <Terminals />
+              </Suspense>
+            )}
+            <Monitor max={maxMonitor} />
+            <Files max={maxFiles} />
+            {log && (
+              <div className="bottom" style={{ height: Math.max(94, Math.min(maxLog, prefs.height)) }}>
+                <Splitter axis="height" limit={maxLog} />
+                <ActivityLog />
+              </div>
+            )}
+          </div>
+          <Snippets max={maxRight} />
+        </div>
+        <StatusBar />
       </div>
-      <StatusBar />
       <OpsDialog />
       <AIDialogs />
       <SessionDialog />

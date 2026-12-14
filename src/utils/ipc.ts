@@ -17,7 +17,7 @@ export function call<K extends keyof Commands>(
 const errors: Record<string, string> = {
   AI_EVENTS: '无法订阅模型事件，请重启应用',
   FILE_OWNER: '服务器无法保留原属主或属组，原文件未覆盖。请联系管理员。',
-  PIN_CONFLICT: '同一主机存在冲突的指纹，请备份并核对会话库中的指纹。',
+  PIN_CONFLICT: '同一主机存在冲突的指纹。请在「凭证安全」中核对已信任的 SSH 主机，确认后移除过期指纹。',
   EVENTS: '桌面事件订阅失败，操作未启动。请重试。',
   AI_SECRET: '配置中疑似包含凭证，请将密钥放入 API Key 输入框。',
   AI_CONFIG: '请检查模型、参数和服务地址。远端须用 HTTPS，配置字段不能包含密钥',

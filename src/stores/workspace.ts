@@ -109,7 +109,12 @@ export const useWorkspace = create<Workspace>((set, get) => ({
       set({ env })
       write('Core', `ShellCraft v${env.version}  ·  ${osText[env.os]} / ${env.arch}`)
       write('SSH', `OpenSSH 配置${configText(env)}  ·  SSH Agent ${agentText[env.agent]}`)
-      write('Vault', `系统凭据库为 ${provider[env.os]}  ·  本地保险库${vaultText[env.vault]}`)
+      write(
+        'Vault',
+        env.os === 'linux'
+          ? `系统凭据库为 ${provider[env.os]}  ·  本地保险库${vaultText[env.vault]}`
+          : `系统凭据库为 ${provider[env.os]}`,
+      )
     } catch (e) {
       write('Core', failure(e), true)
     } finally {

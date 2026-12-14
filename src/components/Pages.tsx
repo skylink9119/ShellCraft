@@ -32,7 +32,6 @@ function Welcome() {
     import: '从本机 OpenSSH 配置添加会话',
     system: '查看 SSH 配置和 Agent 状态',
     security: env?.os === 'linux' ? '检查系统密钥链与本地保险库' : '检查系统凭据库',
-    settings: '自定义工作区与终端交互',
   }
   return (
     <div className="home">
@@ -54,34 +53,38 @@ function Welcome() {
       <div className="columns">
         <div>
           <h2>快速开始</h2>
-          {(['import', 'system', 'security'] as const).map((p) => {
-            const { icon: Icon, name } = quick[p]
-            return (
-              <button
-                key={p}
-                className={'quick ' + p}
-                onClick={() => (p === 'import' ? show({ kind: 'import' }) : go(p))}
-              >
-                <i>
-                  <Icon />
-                </i>
-                <span>
-                  {name}
-                  <small>{descriptions[p]}</small>
-                </span>
-                <ChevronRight />
-              </button>
-            )
-          })}
+          <div className="quickList">
+            {(['import', 'system', 'security'] as const).map((p) => {
+              const { icon: Icon, name } = quick[p]
+              return (
+                <button
+                  key={p}
+                  className={'quick ' + p}
+                  onClick={() => (p === 'import' ? show({ kind: 'import' }) : go(p))}
+                >
+                  <i>
+                    <Icon />
+                  </i>
+                  <span>
+                    {name}
+                    <small>{descriptions[p]}</small>
+                  </span>
+                  <ChevronRight />
+                </button>
+              )
+            })}
+          </div>
         </div>
         <div>
           <h2>常用快捷键</h2>
-          {active.map((a) => (
-            <button key={a} className="hot" onClick={() => perform(a)}>
-              {bindings[a][0]}
-              <Keys action={a} />
-            </button>
-          ))}
+          <div className="hotList">
+            {active.map((a) => (
+              <button key={a} className="hot" onClick={() => perform(a)}>
+                {bindings[a][0]}
+                <Keys action={a} />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

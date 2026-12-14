@@ -1,10 +1,16 @@
-# ShellCraft · v0.6.1
+# ShellCraft · v0.6.2
 
 ShellCraft 是一款面向 macOS、Windows 和 Linux 的开源桌面 SSH 客户端。可以在同一个工作区管理会话、分屏运行终端、通过 SFTP 编辑远程文件、查看主机监控和配置端口转发。AI 助手按需启用。
 
 [从源码启动](#从源码启动) · [打包说明](#三端打包与交付) · [三平台检查结果](https://github.com/skylink9119/ShellCraft/actions/workflows/check.yml)
 
-[28 项审计修复与验证](docs/audit-fixes.md)　·　[MIT 许可证](LICENSE)　·　[架构设计与目录树](docs/architecture.md)　·　[Tauri IPC 契约与 AI 流式事件](docs/ipc.md)　·　[三端检查工作流](.github/workflows/check.yml)　·　[安装包工作流](.github/workflows/release.yml)
+[0.6.2 复审与历次修复记录](docs/audit-fixes.md)　·　[MIT 许可证](LICENSE)　·　[架构设计与目录树](docs/architecture.md)　·　[Tauri IPC 契约与 AI 流式事件](docs/ipc.md)　·　[三端检查工作流](.github/workflows/check.yml)　·　[安装包工作流](.github/workflows/release.yml)
+
+## 0.6.2 更新
+
+- 旧主机指纹冲突时仍可打开会话库。连接会被阻止，请先独立核实指纹，再从「凭证安全 → 已信任的 SSH 主机」移除过期记录。
+- 文件所有者可通过 SFTP 恢复 `0000` 和 `0200` 文件的权限。远程编辑器按当前明暗主题初始化，macOS 和 Windows 日志只显示对应的系统凭据库。
+- macOS 毛玻璃侧栏贯穿窗口，标签、终端和底栏留在右侧实底工作区。窄窗口可横向滚动查看标签名称，欢迎页两组操作卡片的边缘与顶部横幅对齐。
 
 ## 首次使用
 
@@ -108,20 +114,31 @@ pnpm tauri dev
 ## 阶段验收
 
 ```sh
-pnpm exec tsc --noEmit
+pnpm typecheck
 pnpm test
 pnpm build
 cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 cargo check --locked --manifest-path src-tauri/Cargo.toml
 cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --locked --manifest-path src-tauri/Cargo.toml
+# 仅在 macOS 上生成临时签名的应用包
+APPLE_SIGNING_IDENTITY=- pnpm tauri build --bundles app
 ```
 
 | 项目 | 结果 |
 |---|---|
 | macOS arm64，Node 24.24.0、pnpm 11.25.0、Rust 1.100.1 | 锁文件安装、TS 严格检查、Vite 生产构建、Cargo fmt / check / Clippy / test 通过 |
-| Vitest | 32 项通过。覆盖队列交互、订阅重试、重连布局与焦点、本地命令说明、AI 事件顺序与取消、单行填入限制、模型默认值、OSC 7、路径引用、语言匹配、模板、广播范围、终端响应隔离、快捷键、控制信号、嵌套分屏比例、收合和模糊匹配 |
-| Rust 常规测试 | 38 项通过。覆盖旧指纹迁移、权限冲突、转发停止失败、多级代理解析、循环与歧义、SOCKS5 协议、 AI 脱敏与风险检测、加密凭证绑定、流解析、协议构造、会话隔离、下载名称、链接类型、BOM 和大小限制、/proc、计数器重置、进程标识、路径、换行、保险库、配置解析、分组与会话增删改、去重、凭证目标绑定和指纹保护 |
+| Vitest | 9 个测试文件，56 项通过。包含三平台凭据日志、旧版偏好合并、15 组按钮配色、三种侧栏在黑白背景上的辅助文字对比度及既有交互回归 |
+| Rust 常规测试 | 39 项通过。新增冲突指纹列表、阻断连接、拒绝强制确认、移除与恢复测试，保留编辑器属主和权限保护 |
+| 0.6.2 外部集成 | 4 项默认跳过的用例已单独执行，全部通过。涵盖 Agent、Keychain、回环 SSH 与三容器 SFTP，含 `0000 → 0600`、`0200 → 0640` 权限恢复 |
+| 0.6.2 原生窗口 | 在 1210 和 960 像素宽下各检查 60 组外观。5 个页签含回环 SSH，侧栏拖动与收起、欢迎页悬停、活动日志通过。另在 820×540 打开 SFTP 和深色编辑器并切到浅色 |
+| 0.6.2 macOS 包 | Apple Silicon 临时签名应用通过版本、签名、文件一致性与安装启动检查。未做 Apple 公证 |
+| 0.6.2 跨平台检查 | Windows x64 MSVC、Linux x64 GNU 的 `cargo check --tests` 与 Clippy 通过。两端窗口控件仅在 macOS WebView 中模拟布局，未在对应系统实测桌面交互 |
+
+### 早期阶段验证记录
+
+| 项目 | 结果 |
+|---|---|
 | Phase 1 显式集成测试 | 本机 Keychain 一次性条目写入、读取、移除通过。独立本机 OpenSSH 服务通过加密 Ed25519、RSA PEM、Agent 与转发测试。临时 AsyncSSH 服务通过密码认证。均验证错误指纹拒绝、并行 PTY、终端行列变化与重复连接 |
 | Phase 1 原生 WebView 联调 | 真实 SSH → Tauri Channel → xterm 双向输入输出和搜索通过，覆盖 WebGL 和 DOM 渲染。独立测试运行了双标签、四个 PTY、嵌套分屏、切换与收合 |
 | Phase 2 真实联调 | macOS 原生 WebView 通过 SSH 连接隔离 Alpine Linux 虚拟机。双分屏与监控并发、CPU 和网速差值、进程列表、测试 sleep 的 SIGTERM、拒绝重复令牌、填入与执行、关闭后停止采样均通过 |

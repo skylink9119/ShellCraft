@@ -60,6 +60,13 @@ fn canonical(host: &str, port: u16) -> String {
         .unwrap_or_else(|_| host.to_lowercase());
     format!("[{host}]:{port}")
 }
+fn normalize_endpoint(endpoint: &str) -> String {
+    endpoint
+        .strip_prefix('[')
+        .and_then(|v| v.rsplit_once("]:"))
+        .and_then(|(h, p)| p.parse().ok().map(|port| canonical(h, port)))
+        .unwrap_or_else(|| endpoint.to_owned())
+}
 impl Profile {
     pub fn check(&self) -> Result<()> {
         if self.host.is_empty()
@@ -115,6 +122,24 @@ pub struct View {
     pins: BTreeMap<String, String>,
 }
 impl Book {
+    fn normalize_pins(&mut self) {
+        let mut grouped: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+        for (endpoint, pin) in std::mem::take(&mut self.pins) {
+            grouped
+                .entry(normalize_endpoint(&endpoint))
+                .or_default()
+                .push((endpoint, pin));
+        }
+        for (key, entries) in grouped {
+            let first = &entries[0].1;
+            if entries.iter().all(|(_, pin)| pin == first) {
+                self.pins.insert(key, first.clone());
+            } else {
+                // Keep conflicting raw entries visible so users can inspect and forget them in the UI.
+                self.pins.extend(entries);
+            }
+        }
+    }
     fn view(&self) -> View {
         View {
             profiles: self.profiles.clone(),
@@ -196,20 +221,7 @@ impl Library {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Book::default(),
             Err(_) => return Err("IO".into()),
         };
-        for (endpoint, pin) in std::mem::take(&mut book.pins) {
-            let key = endpoint
-                .strip_prefix('[')
-                .and_then(|v| v.rsplit_once("]:"))
-                .and_then(|(h, p)| p.parse().ok().map(|port| canonical(h, port)))
-                .unwrap_or(endpoint);
-            if book
-                .pins
-                .insert(key, pin.clone())
-                .is_some_and(|other| other != pin)
-            {
-                return Err("PIN_CONFLICT".into());
-            }
-        }
+        book.normalize_pins();
         let value = f(&mut book)?;
         if change {
             let mut tmp = tempfile::NamedTempFile::new_in(dir).map_err(|_| "IO")?;
@@ -225,14 +237,25 @@ impl Library {
     }
     pub fn pin(&self, endpoint: &str, confirm: Option<&str>) -> Result<Option<String>> {
         self.locked(confirm.is_some(), |book| {
-            let prior = book.pins.get(endpoint);
+            let target = normalize_endpoint(endpoint);
+            let matching: BTreeSet<&str> = book
+                .pins
+                .iter()
+                .filter(|(k, _)| normalize_endpoint(k) == target)
+                .map(|(_, v)| v.as_str())
+                .collect();
+            if matching.len() > 1 {
+                return Err("PIN_CONFLICT".into());
+            }
+            let prior = matching.into_iter().next().map(str::to_owned);
             if let Some(next) = confirm {
-                if prior.is_some_and(|p| p != next) {
+                if prior.as_deref().is_some_and(|p| p != next) {
                     return Err("HOST_CHANGED".into());
                 }
-                book.pins.insert(endpoint.to_owned(), next.to_owned());
+                book.pins.insert(target, next.to_owned());
+                return Ok(Some(next.to_owned()));
             }
-            Ok(book.pins.get(endpoint).cloned())
+            Ok(prior)
         })
     }
     pub fn recent(&self, id: &str) -> Result<()> {
@@ -317,6 +340,8 @@ impl Library {
                 Edit::Group { old, new } => book.group(old.trim(), new.trim())?,
                 Edit::Forget { endpoint } => {
                     book.pins.remove(&endpoint);
+                    // Return the same keys that the following operation will see.
+                    book.normalize_pins();
                 }
                 Edit::Favorite { id } => {
                     let p = book
@@ -638,4 +663,60 @@ fn legacy_pin_migration_preserves_trust() {
     let mut p = crate::ssh::config::parse("Host loop", "tester").remove(0);
     p.host = "[::1]".into();
     assert!(p.check().is_err());
+}
+
+#[test]
+fn conflicting_legacy_pins_block_connect_but_allow_forget() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Library(dir.path().join("conflict.json"));
+    let store = Store::new(std::sync::Mutex::new(
+        crate::platform::credentials::Credentials::new(dir.path().join("vault")),
+    ));
+    db.locked(true, |book| {
+        book.pins
+            .insert("[Example.]:22".to_owned(), "hash-a".to_owned());
+        book.pins
+            .insert("[example]:22".to_owned(), "hash-b".to_owned());
+        Ok(())
+    })
+    .unwrap();
+    let listed = db.apply(&store, Edit::List).unwrap();
+    assert_eq!(listed.pins.len(), 2);
+    assert_eq!(listed.pins["[Example.]:22"], "hash-a");
+    assert_eq!(listed.pins["[example]:22"], "hash-b");
+    // Explicit confirmation must not bypass a legacy conflict.
+    assert_eq!(
+        db.pin("[EXAMPLE]:22", Some("hash-a")).unwrap_err(),
+        "PIN_CONFLICT"
+    );
+    assert_eq!(db.pin("[example]:23", None).unwrap(), None);
+    assert_eq!(db.pin("[example]:22", None).unwrap_err(), "PIN_CONFLICT");
+    db.apply(
+        &store,
+        Edit::Forget {
+            endpoint: "[Example.]:22".into(),
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        db.pin("[example]:22", None).unwrap().as_deref(),
+        Some("hash-b")
+    );
+    // Removing the canonical entry first must also leave a usable UI key.
+    db.locked(true, |book| {
+        book.pins.insert("[EXAMPLE.]:22".into(), "hash-c".into());
+        Ok(())
+    })
+    .unwrap();
+    let forget = || {
+        db.apply(
+            &store,
+            Edit::Forget {
+                endpoint: "[example]:22".into(),
+            },
+        )
+        .unwrap()
+    };
+    assert_eq!(forget().pins["[example]:22"], "hash-c");
+    assert!(forget().pins.is_empty());
 }

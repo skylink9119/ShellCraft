@@ -317,19 +317,27 @@ async fn change(s: &RawSftpSession, base: &RemotePath, op: Change) -> Result<()>
             }
             let change = attrs(mode | (a.permissions.unwrap_or(0) & 0o7000));
             if kind(&a) == "file" {
-                let h = s
-                    .open(&p, OpenFlags::READ, FileAttributes::empty())
-                    .await
-                    .map_err(error)?
-                    .handle;
-                let result: Result<()> = async {
-                    verify_open(s, &p, &h, &a).await?;
-                    s.fsetstat(&h, change).await.map_err(error)?;
-                    Ok(())
+                match s.open(&p, OpenFlags::READ, FileAttributes::empty()).await {
+                    Ok(opened) => {
+                        let h = opened.handle;
+                        let result: Result<()> = async {
+                            verify_open(s, &p, &h, &a).await?;
+                            s.fsetstat(&h, change).await.map_err(error)?;
+                            Ok(())
+                        }
+                        .await;
+                        let _ = s.close(h).await;
+                        result?;
+                    }
+                    Err(Error::Status(st)) if st.status_code == StatusCode::PermissionDenied => {
+                        // A file owner can chmod a non-readable (e.g. 0000/0200) file without opening it.
+                        if !same(&a, &s.lstat(&p).await.map_err(error)?.attrs) {
+                            return Err("FILE_CHANGED");
+                        }
+                        s.setstat(p, change).await.map_err(error)?;
+                    }
+                    Err(e) => return Err(error(e)),
                 }
-                .await;
-                let _ = s.close(h).await;
-                result?;
             } else {
                 if !same(&a, &s.lstat(&p).await.map_err(error)?.attrs) {
                     return Err("FILE_CHANGED");
