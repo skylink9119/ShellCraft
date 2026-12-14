@@ -1,0 +1,582 @@
+.palette label {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-elevated);
+  padding-block: 9px;
+}
+.palette .nav {
+  scroll-margin-top: 52px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  height: auto;
+  min-height: 36px;
+}
+.broadcast,
+.opsHead,
+.meterRow,
+.mount,
+.detailTabs,
+.procTools,
+.opsFind,
+.snippet {
+  display: flex;
+  align-items: center;
+}
+.broadcast {
+  flex: none;
+  gap: var(--space-3);
+  background: var(--status-warn);
+  color: var(--text-on-accent);
+  font-size: var(--size-sm);
+  padding: var(--space-1) var(--space-3);
+  min-height: 34px;
+}
+.broadcast span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.broadcast button,
+.warnBtn {
+  background: var(--bg-input);
+  color: var(--status-warn);
+  padding: var(--space-1) 10px;
+  font-weight: 600;
+}
+.warnBtn {
+  background: var(--status-warn);
+  color: var(--text-on-accent);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--size-body);
+}
+.opsDialog .attention,
+.attention {
+  color: var(--status-warn);
+  font-size: var(--size-sm);
+}
+.opsDialog .attention svg {
+  display: inline;
+  margin-right: 6px;
+}
+.opsDialog .target {
+  overflow-wrap: anywhere;
+}
+.opsDialog input.mono,
+.snippet code {
+  font-family: var(--mono);
+}
+.snips {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font-size: var(--size-body);
+}
+.rightResize {
+  left: -4px;
+  right: auto;
+}
+.opsHead {
+  flex: none;
+  padding: 0 var(--space-2) 0 15px;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border-subtle);
+  height: 36px;
+}
+.opsHead > svg {
+  color: var(--accent);
+  margin-right: var(--space-1);
+}
+.opsFind {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  gap: 7px;
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+  margin: var(--space-3) var(--space-3) 6px;
+  font-size: var(--size-sm);
+  min-width: 0;
+  flex: none;
+}
+.opsFind svg,
+.snippet svg,
+.meterRow .tool svg,
+.mount svg,
+.procTools svg {
+  width: 14px;
+  height: 14px;
+}
+.opsFind:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+.opsFind input {
+  padding: 6px 0;
+  min-width: 0;
+  outline: none;
+  width: 100%;
+  background: none;
+  color: var(--text-primary);
+  border: 0;
+  box-shadow: none;
+}
+.snippetGroups {
+  overflow: auto;
+  padding: 0 var(--space-2) var(--space-5);
+}
+.snippetGroups p {
+  padding: var(--space-4);
+  color: var(--text-muted);
+}
+.snippetGroups summary {
+  padding: 10px 7px 6px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.snippetGroups details + details {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 6px;
+}
+.snippet {
+  border-radius: var(--radius-sm);
+  padding-right: var(--space-1);
+}
+.snippet:hover {
+  background: var(--bg-hover);
+}
+.snippet button:first-child {
+  display: block;
+  padding: var(--space-2) 9px;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+}
+.snippet b,
+.snippet code {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 450;
+}
+.snippet code {
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  margin-top: var(--space-1);
+}
+.snippet .tool {
+  opacity: 0.5;
+}
+.snippet:is(:hover, :focus-within) .tool {
+  opacity: 1;
+}
+.metrics {
+  background: var(--bg-chrome);
+  border-top: 1px solid var(--border-subtle);
+  flex: none;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.meterRow {
+  height: 33px;
+  font-size: var(--size-xs);
+  gap: var(--space-1);
+  padding-right: 5px;
+}
+.meterRow button {
+  border-radius: var(--radius-xs);
+}
+.meterRow .meter {
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: auto;
+  scrollbar-width: none;
+  gap: var(--space-4);
+  padding: 2px var(--space-3);
+  color: var(--text-muted);
+  height: 100%;
+  border-radius: 0;
+}
+.meterRow .meter > svg:first-child {
+  width: 15px;
+}
+.meterRow .meter > svg,
+.wave {
+  color: var(--accent);
+}
+.wave {
+  width: 64px;
+  height: 24px;
+}
+.meter span {
+  flex: none;
+}
+.meter b {
+  font: 500 var(--size-xs) var(--mono);
+  color: var(--text-primary);
+}
+.procToggle {
+  color: var(--accent);
+  flex: none;
+  padding: var(--space-1) 7px;
+}
+.monitorDetails {
+  position: relative;
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--size-sm);
+  color: var(--text-muted);
+}
+.detailTabs {
+  flex: none;
+  gap: 14px;
+  height: 35px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.detailTabs button {
+  height: 100%;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+.detailTabs button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+.detailTabs time {
+  margin-left: auto;
+  font: var(--size-xs) var(--mono);
+}
+.overview,
+.processtab {
+  overflow: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  padding: var(--space-2) 14px 14px;
+}
+.overview .wave {
+  display: block;
+  width: 100%;
+  height: 44px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--accent) 7%, transparent), transparent);
+  border-bottom: 1px solid var(--border-subtle);
+  margin: 6px 0;
+}
+.machine {
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.machine b,
+.mount code,
+.processtab td:nth-child(2) {
+  color: var(--text-primary);
+}
+.mount {
+  gap: 10px;
+  height: 28px;
+  font: var(--size-xs) var(--mono);
+}
+.mount code {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mount progress {
+  width: 20%;
+  height: 5px;
+}
+.mount span {
+  min-width: 145px;
+  text-align: right;
+}
+.procTools {
+  gap: var(--space-2);
+  position: sticky;
+  top: -8px;
+  background: var(--bg-surface);
+  height: 40px;
+  z-index: 1;
+  left: 0;
+}
+.procTools .opsFind {
+  margin: 0 auto 0 0;
+  flex: 1;
+  max-width: 265px;
+}
+.procTools small {
+  white-space: nowrap;
+}
+.processtab table {
+  width: 100%;
+  font: var(--size-xs) var(--mono);
+  text-align: left;
+  white-space: nowrap;
+}
+.processtab thead {
+  position: sticky;
+  top: 32px;
+  background: var(--bg-surface);
+}
+.processtab td,
+.processtab th {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-right: 14px;
+  height: 26px;
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.processtab tr:hover td {
+  background: var(--bg-hover);
+}
+.processtab .tool {
+  width: 22px;
+  height: 22px;
+}
+.processtab .tool svg {
+  width: 14px;
+  height: 14px;
+}
+.sessionDialog:has(.forwards) {
+  width: min(554px, 93vw);
+}
+.forwards form {
+  margin: var(--space-4) 0 var(--space-5);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  background: var(--bg-chrome);
+  border: 1px solid var(--border-subtle);
+}
+.tunnelTabs,
+.tunnelHeader,
+.tunnelRow,
+.tunnelRow div > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.tunnelTabs {
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+.tunnelTabs button {
+  transition: none;
+  flex: 1;
+  justify-content: center;
+  font-size: var(--size-body);
+  color: var(--text-muted);
+  padding: 6px;
+}
+.tunnelTabs button[aria-pressed='true'] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.tunnelTabs span,
+.tunnelRow code {
+  font: var(--size-sm)/1.6 var(--mono);
+}
+.tunnelFields {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  gap: 10px;
+}
+.forwards .actions {
+  margin-top: var(--space-2);
+}
+.forwards .actions span,
+.tunnelHeader span {
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+.tunnelHeader {
+  font-weight: 500;
+  font-size: var(--size-body);
+}
+.tunnelRow {
+  border-top: 1px solid var(--border-subtle);
+  padding: 10px 1px;
+  font-size: var(--size-sm);
+}
+.tunnelRow b {
+  font-weight: 500;
+}
+.tunnelRow svg,
+.forwards .primary svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.tunnelRow code {
+  overflow-wrap: anywhere;
+}
+.tunnelRow div > div {
+  color: var(--text-muted);
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+.tunnelRow .plain {
+  flex-shrink: 0;
+  padding: 6px 9px;
+  font-size: var(--size-sm);
+}
+
+.snips {
+  container-type: inline-size;
+}
+.segments {
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  padding: 2px;
+  gap: 2px;
+  min-width: 0;
+}
+.segments button {
+  font-size: var(--size-sm);
+  color: var(--text-secondary);
+  border-radius: var(--radius-xs);
+  padding: 2px 8px;
+  gap: 5px;
+  line-height: 18px;
+  white-space: nowrap;
+  justify-content: center;
+}
+.segments button[aria-pressed='true'] {
+  color: var(--text-primary);
+  background: var(--bg-active);
+  font-weight: 550;
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+}
+.segments button[aria-pressed='true'] svg {
+  color: var(--accent);
+}
+.segments button:focus-visible {
+  outline-offset: 0;
+}
+@container (max-width:268px) {
+  .segments svg {
+    display: none;
+  }
+  .segments button {
+    padding: 2px 6px;
+  }
+}
+.processtab [data-numeric='true'] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.processtab [data-numeric='true'] button {
+  margin-left: auto;
+}
+.processtab th:not([aria-sort='none'])[aria-sort] {
+  color: var(--accent);
+}
+.processtab th button {
+  padding: 2px 4px;
+}
+.processtab th[data-numeric='true'] button {
+  padding-right: 0;
+}
+.processtab td:last-child {
+  padding-right: 0;
+}
+.processtab .tool:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--status-danger);
+  background: var(--status-danger-soft);
+}
+.metrics {
+  container-type: inline-size;
+}
+.mount progress {
+  --fill: var(--status-ok);
+  accent-color: var(--fill);
+  appearance: none;
+  border: 0;
+  background: var(--bg-active);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+.mount progress[data-level='warn'] {
+  --fill: var(--status-warn);
+}
+.mount progress[data-level='danger'] {
+  --fill: var(--status-danger);
+}
+.mount progress::-webkit-progress-bar {
+  background: var(--bg-active);
+}
+.mount progress::-webkit-progress-value {
+  background: var(--fill);
+}
+.mount progress::-moz-progress-bar {
+  background: var(--fill);
+}
+.tunnelFlow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: var(--size-sm);
+  margin: 8px 0 12px;
+  padding: 6px;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+}
+.tunnelFlow svg {
+  color: var(--accent);
+  width: 15px;
+}
+.tunnelTabs button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--focus-ring);
+}
+@container (max-width:550px) {
+  .processtab :is(th, td) {
+    padding-right: 6px;
+  }
+  .processtab th button {
+    padding-inline: 0;
+    gap: 1px;
+    letter-spacing: -0.3px;
+  }
+  .processtab table {
+    table-layout: fixed;
+  }
+  .processtab :is(th, td):nth-child(2) {
+    width: 21%;
+  }
+  .processtab :is(th, td):last-child {
+    width: 24px;
+  }
+  .detailTabs {
+    gap: 8px;
+    padding: 0 8px;
+  }
+  .procTools small {
+    white-space: normal;
+  }
+  .mount {
+    gap: 6px;
+  }
+  .mount span {
+    min-width: 0;
+  }
+}
+.mount progress {
+  background-color: var(--border-default);
+}
+.segments button[aria-pressed='true']:hover {
+  background: var(--bg-active);
+}

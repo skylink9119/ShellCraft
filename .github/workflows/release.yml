@@ -1,0 +1,163 @@
+name: ShellCraft desktop packages
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            label: macos-arm64
+            bundles: dmg
+            artifacts: src-tauri/target/release/bundle/dmg/*.dmg
+          - os: macos-15-intel
+            label: macos-x64
+            bundles: dmg
+            artifacts: src-tauri/target/release/bundle/dmg/*.dmg
+          - os: windows-latest
+            label: windows-x64
+            bundles: msi,nsis
+            artifacts: |
+              src-tauri/target/release/bundle/msi/*.msi
+              src-tauri/target/release/bundle/nsis/*.exe
+          - os: ubuntu-24.04
+            label: linux-x64
+            bundles: deb,appimage
+            artifacts: |
+              src-tauri/target/release/bundle/deb/*.deb
+              src-tauri/target/release/bundle/appimage/*.AppImage
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev libxdo-dev libfuse2t64 build-essential pkg-config patchelf gnome-keyring dbus-x11 xvfb xauth openssh-client
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+      - run: cargo check --locked --manifest-path src-tauri/Cargo.toml
+      - run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: Docker SSH and SFTP
+        if: runner.os == 'Linux'
+        run: pnpm run test:docker
+      - name: Test native credentials and Agent
+        if: runner.os != 'Windows'
+        run: |
+          eval "$(ssh-agent -s)"
+          trap 'ssh-agent -k >/dev/null' EXIT
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            dbus-run-session -- bash -euc '
+              eval "$(openssl rand -hex 32 | gnome-keyring-daemon --unlock --components=secrets)"
+              cargo test --locked --manifest-path src-tauri/Cargo.toml --lib native_ -- --ignored
+            '
+          else
+            cargo test --locked --manifest-path src-tauri/Cargo.toml --lib native_ -- --ignored
+          fi
+      - name: Test Windows Credential Manager and OpenSSH Agent
+        if: runner.os == 'Windows'
+        run: |
+          Set-Service ssh-agent -StartupType Manual
+          Start-Service ssh-agent
+          cargo test --locked --manifest-path src-tauri/Cargo.toml --lib native_ -- --ignored
+      - name: macOS manual preview
+        if: runner.os == 'macOS' && github.ref_type != 'tag'
+        env:
+          APPLE_SIGNING_IDENTITY: '-'
+        run: pnpm tauri build --ci --bundles dmg
+      - name: macOS Developer ID and notarization
+        if: runner.os == 'macOS' && github.ref_type == 'tag'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [[ -z "${!name}" ]]; then echo "Missing $name"; exit 1; fi
+          done
+          [[ "$APPLE_SIGNING_IDENTITY" != "-" ]] || exit 1
+          pnpm tauri build --ci --bundles dmg
+      - name: Windows Authenticode
+        if: runner.os == 'Windows' && github.ref_type == 'tag'
+        env:
+          WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+          WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+        run: ./scripts/sign-windows.ps1
+      - name: Linux bundles and Windows manual previews
+        if: runner.os == 'Linux' || (runner.os == 'Windows' && github.ref_type != 'tag')
+        run: pnpm tauri build --ci --bundles ${{ matrix.bundles }}
+      - name: Install, start and remove macOS app
+        if: runner.os == 'macOS'
+        run: |
+          dir=$(mktemp -d)
+          mkdir "$dir/mount"
+          hdiutil attach -readonly -nobrowse -mountpoint "$dir/mount" src-tauri/target/release/bundle/dmg/*.dmg
+          trap 'hdiutil detach "$dir/mount"' EXIT
+          ditto "$dir/mount/ShellCraft.app" "$dir/ShellCraft.app"
+          codesign --verify --deep --strict "$dir/ShellCraft.app"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            xcrun stapler validate "$dir/ShellCraft.app"
+            spctl -a -t exec "$dir/ShellCraft.app"
+          fi
+          bash scripts/check-launch.sh "$dir/ShellCraft.app/Contents/MacOS/shellcraft"
+          rm -r "$dir/ShellCraft.app"
+      - name: Install, start and remove Debian package
+        if: runner.os == 'Linux'
+        run: |
+          deb=$(realpath src-tauri/target/release/bundle/deb/*.deb)
+          name=$(dpkg-deb -f "$deb" Package)
+          sudo apt-get install -y "$deb"
+          trap 'sudo apt-get remove -y "$name"' EXIT
+          xvfb-run -a dbus-run-session -- bash scripts/check-launch.sh /usr/bin/shellcraft
+      - name: Install, start and remove Windows package
+        if: runner.os == 'Windows'
+        run: |
+          $installer = Get-Item src-tauri/target/release/bundle/nsis/*.exe
+          $dir = Join-Path $env:RUNNER_TEMP 'ShellCraftSmoke'
+          if ((Start-Process $installer.FullName -ArgumentList "/S /D=$dir" -Wait -PassThru).ExitCode) { throw 'Install failed' }
+          try {
+            $app = Start-Process "$dir\shellcraft.exe" -PassThru
+            Start-Sleep -Seconds 8
+            if ($app.HasExited) { throw 'App quit unexpectedly' }
+            $app.Kill()
+            $app.WaitForExit()
+          } finally {
+            if ((Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -Wait -PassThru).ExitCode) { throw 'Uninstall failed' }
+          }
+      - name: Verify all formats
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import { globSync } from 'node:fs'
+          for (const pattern of process.env.PATTERNS.trim().split(/\s+/)) {
+            if (!globSync(pattern).length) throw new Error('Missing package ' + pattern)
+          }
+          JS
+        env:
+          PATTERNS: ${{ matrix.artifacts }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ShellCraft-${{ matrix.label }}
+          if-no-files-found: error
+          path: ${{ matrix.artifacts }}
+          retention-days: 14

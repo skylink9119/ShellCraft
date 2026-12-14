@@ -1,0 +1,687 @@
+aside hr {
+  margin: 10px 5px;
+}
+.tree {
+  flex: 1 1 auto;
+  min-height: 184px;
+}
+.treeTitle {
+  padding: 0 3px 0 10px;
+  font-size: var(--size-body);
+}
+.treeTitle b {
+  font-weight: 550;
+}
+.tree .tool {
+  width: 25px;
+  height: 25px;
+}
+.tree .tool svg {
+  width: 15px;
+  height: 15px;
+}
+.treeSearch {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  padding: 0 9px;
+  margin: 9px 3px 6px;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  background: var(--glass-input);
+  border: 1px solid var(--glass-edge);
+}
+.treeSearch:focus-within {
+  border-color: var(--accent);
+}
+.treeSearch svg {
+  width: 14px;
+}
+.treeSearch input {
+  border: 0;
+  background: none;
+  outline: none;
+  font-size: var(--size-sm);
+  padding: 7px 0;
+  width: 100%;
+}
+.treeFilters {
+  display: flex;
+  align-items: center;
+  margin: 0 var(--space-1) 6px;
+}
+.treeFilters button {
+  gap: var(--space-1);
+  padding: 5px 7px;
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+.treeFilters .good {
+  color: var(--accent);
+}
+.treeFilters svg {
+  width: 13px;
+  height: 13px;
+}
+.treeScroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 65px;
+  padding-bottom: 9px;
+  scrollbar-width: thin;
+}
+.treeScroll small,
+.tree > small {
+  padding: 6px 10px;
+  word-break: break-all;
+}
+.createEmpty {
+  justify-content: center;
+  font-size: var(--size-sm);
+  color: var(--text-muted);
+  border: 1px dashed var(--border-default);
+  width: calc(100% - 6px);
+  margin: var(--space-1) 3px;
+  padding: var(--space-3) 5px;
+}
+.treeLine,
+.treeActions,
+.hostIcon {
+  display: flex;
+  align-items: center;
+}
+.treeLine {
+  height: 32px;
+  position: relative;
+  border-radius: var(--radius-sm);
+  min-width: 120px;
+}
+.treeName {
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--space-2);
+  font-size: var(--size-sm);
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+.treeName span:not(.hostIcon),
+.tab button:first-child span:not(.sessionDot),
+.paneLabel {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.treeName.folder {
+  gap: 6px;
+}
+.treeName svg {
+  width: 14px;
+  height: 14px;
+}
+.treeName.folder svg:last-of-type {
+  color: var(--text-muted);
+}
+.treeName .star {
+  width: 12px;
+  height: 12px;
+  fill: var(--status-warn);
+  color: var(--status-warn);
+  margin-left: auto;
+}
+.treeIndent {
+  margin-left: var(--space-3);
+  padding-left: 3px;
+  border-left: 1px solid var(--border-subtle);
+}
+.treeActions {
+  position: absolute;
+  right: 0;
+  top: 3px;
+  display: none;
+  background: transparent;
+}
+.treeLine:hover,
+.treeLine:focus-within {
+  background: var(--glass-hover);
+}
+.treeLine:is(:hover, :focus-within) .treeActions {
+  display: flex;
+}
+.treeLine:is(:hover, :focus-within) .treeName {
+  padding-right: 78px;
+}
+.hostIcon {
+  position: relative;
+}
+.hostIcon.online:after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  right: -3px;
+  bottom: -2px;
+  border-radius: 50%;
+  background: var(--status-ok);
+  border: 1px solid var(--bg-canvas);
+}
+.tab button:first-child {
+  max-width: 176px;
+  overflow: hidden;
+}
+.sessionDialog {
+  width: min(508px, 93vw);
+  max-height: 90vh;
+  margin: auto;
+  line-height: 1.55;
+  color: var(--text-primary);
+  user-select: text;
+  -webkit-user-select: text;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+.sessionDialog.login,
+.sessionDialog.delete,
+.sessionDialog.group {
+  width: min(415px, 90vw);
+}
+.sessionDialog h2 {
+  margin: 0;
+  font-size: var(--size-lg);
+}
+.dialogHead,
+.target,
+.checks,
+.colorRow,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.dialogHead {
+  margin-bottom: var(--space-3);
+}
+.sessionDialog fieldset {
+  min-width: 0;
+}
+.sessionDialog .pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.sessionDialog .address {
+  grid-template-columns: minmax(0, 1fr) 100px;
+}
+.sessionDialog label,
+.look label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  font-size: var(--size-sm);
+  margin: 6px 0;
+  color: var(--text-secondary);
+}
+.sessionDialog input:not([type='checkbox']),
+select,
+.look input:not([type='checkbox']) {
+  min-width: 0;
+  font-size: var(--size-body);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) 10px;
+  background: var(--bg-input);
+}
+.sessionDialog input:focus,
+select:focus {
+  outline: 1px solid var(--accent);
+}
+.sessionDialog input::placeholder {
+  color: var(--text-muted);
+}
+.sessionDialog p {
+  margin: var(--space-3) 0;
+  color: var(--text-muted);
+  font-size: var(--size-sm);
+  overflow-wrap: anywhere;
+}
+.sessionDialog p.good {
+  color: var(--status-ok);
+}
+.sessionDialog .bad {
+  color: var(--status-danger);
+}
+.sessionDialog .warn {
+  color: var(--status-warn);
+}
+.sessionDialog .actions {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+.sessionDialog .primary {
+  margin: 0;
+}
+.target {
+  padding: 10px var(--space-3);
+  background: var(--bg-chrome);
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+.target svg,
+.trust svg {
+  color: var(--accent);
+}
+.target small {
+  margin-top: 3px;
+}
+.danger {
+  background: var(--status-danger);
+  color: var(--text-on-accent);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--size-body);
+}
+.sessionDialog .checks label,
+.sessionDialog .colorRow label,
+.sessionDialog .check,
+.look .checks label,
+.choices label {
+  align-items: center;
+  flex-direction: row;
+  gap: 7px;
+}
+.checks,
+.colorRow {
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.colorRow {
+  margin: 9px 0 var(--space-3);
+  gap: 10px;
+}
+.colorRow button {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  justify-content: center;
+  color: var(--swatch-mark);
+}
+.colorRow svg {
+  width: 13px;
+  stroke-width: 3;
+}
+.colorRow label {
+  margin-left: auto;
+}
+input[type='checkbox'],
+input[type='range'] {
+  accent-color: var(--accent);
+}
+summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  padding: 5px 0;
+  font-size: var(--size-sm);
+}
+.choices {
+  max-height: 46vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.choices label {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.trust code,
+.sessionDialog pre {
+  display: block;
+  background: var(--bg-canvas);
+  padding: 13px;
+  margin: 14px 0;
+  border-radius: var(--radius-sm);
+  color: var(--status-danger);
+  font: var(--size-sm)/1.6 var(--mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-height: 40vh;
+  overflow: auto;
+}
+.trust code {
+  color: var(--accent);
+}
+.themeList {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+}
+.themeList button {
+  display: block;
+  font-size: var(--size-xs);
+  text-align: left;
+  white-space: nowrap;
+  padding: 10px var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.themeList button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.themeList button span {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  height: 17px;
+  margin-bottom: 6px;
+}
+.themeList button span i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.themeList svg {
+  margin-left: auto;
+}
+.previewText {
+  border-radius: var(--radius-md);
+  margin-top: 13px;
+  font-family: var(--mono);
+  overflow: auto;
+  white-space: nowrap;
+  padding: 0 var(--space-4) var(--space-4);
+  border: 1px solid var(--border-default);
+}
+.look {
+  padding: var(--space-3) 18px;
+}
+.look > label {
+  display: grid;
+  align-items: center;
+  margin: 10px 0;
+  grid-template-columns: minmax(72px, 112px) minmax(0, 1fr) 48px;
+  gap: var(--space-2);
+}
+.look > label input:not([type='range']),
+.look select {
+  grid-column: span 2;
+}
+.look .checks {
+  margin-top: 18px;
+  gap: var(--space-6);
+}
+.terminalTab {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.pane {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+.pane.focused {
+  z-index: 1;
+}
+.paneHead,
+.findBar,
+.ptyError {
+  display: flex;
+  align-items: center;
+}
+.paneHead {
+  gap: var(--space-1);
+  flex: none;
+  background: var(--bg-chrome);
+  color: var(--text-secondary);
+  font: var(--size-xs) var(--mono);
+  padding: 0 5px 0 10px;
+  overflow: auto;
+  scrollbar-width: none;
+  height: 36px;
+}
+.paneHead .dot {
+  flex: none;
+  margin-right: var(--space-1);
+}
+.paneLabel {
+  min-width: 35px;
+}
+.paneHead small {
+  color: var(--text-muted);
+  margin-left: 6px;
+  font-size: var(--size-xs);
+}
+.paneHead .tool,
+.findBar .tool {
+  width: 24px;
+  height: 24px;
+}
+.paneHead svg,
+.findBar svg {
+  width: 14px;
+  height: 14px;
+}
+.ptyHost {
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+  padding: var(--space-2) 10px var(--space-1) var(--space-3);
+}
+.ptyHost .xterm {
+  height: 100%;
+}
+.ptyHost .xterm-viewport {
+  scrollbar-width: thin;
+}
+.bar {
+  position: absolute;
+  z-index: 3;
+  touch-action: none;
+}
+.bar.x {
+  cursor: col-resize;
+  transform: translateX(-50%);
+}
+.bar.y {
+  cursor: row-resize;
+  transform: translateY(-50%);
+}
+.bar:is(:active, :hover, :focus-visible) {
+  background: var(--accent);
+}
+.ptyWaiting,
+.ptyError,
+.findBar {
+  position: absolute;
+  z-index: 2;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 6px;
+  box-shadow: var(--shadow-menu);
+  font-size: var(--size-sm);
+}
+.ptyWaiting {
+  top: 43px;
+  left: 10px;
+  color: var(--text-muted);
+}
+.ptyError {
+  bottom: 12px;
+  left: 12px;
+  gap: 10px;
+  color: var(--status-danger);
+}
+.ptyError button {
+  white-space: nowrap;
+}
+.findBar {
+  top: 38px;
+  right: 6px;
+  max-width: 98%;
+  gap: 2px;
+}
+.findBar input {
+  padding: var(--space-1) var(--space-2);
+  width: 160px;
+}
+.findBar input.missed {
+  outline: 1px solid var(--status-danger);
+}
+.findBar .tool.on {
+  background: var(--bg-active);
+  color: var(--accent);
+}
+
+/* Native fields, dialogs and appearance previews */
+select,
+.look select,
+.sessionDialog select,
+.editorInfo select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.sessionDialog input[type='range'],
+.look input[type='range'] {
+  border: none;
+  background: none;
+  padding: 0;
+}
+.sessionDialog .danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--status-danger) 90%, var(--text-primary));
+  color: var(--text-on-accent);
+}
+.sessionDialog .actions {
+  flex-wrap: wrap;
+}
+.sessionDialog .pair > * {
+  min-width: 0;
+}
+.sessionDialog pre {
+  color: var(--text-secondary);
+}
+.sessionDialog .trust code {
+  color: var(--accent);
+}
+.themeList button[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+.themeList button:focus-visible {
+  outline-offset: 2px;
+  outline-width: 2px;
+}
+.miniShell {
+  font: var(--size-sm)/1.5 var(--mono);
+  margin: 2px 0 12px;
+}
+.miniShell i,
+.miniShell em {
+  font-style: normal;
+}
+.previewTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  font: var(--size-xs)/1.5 var(--mono);
+  padding: 9px 0;
+  margin-bottom: 12px;
+  opacity: 0.85;
+}
+.look code {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+@container (max-width:430px) {
+  .look > label {
+    grid-template-columns: minmax(64px, 90px) minmax(0, 1fr) 40px;
+  }
+  .look .checks {
+    gap: 12px;
+  }
+}
+/* Bar alone draws the shared seam. The full hit target stays draggable. */
+.bar::after {
+  content: '';
+  position: absolute;
+  background: var(--border-default);
+  pointer-events: none;
+}
+.bar.x::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+.bar.y::after {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+}
+.bar:is(:active, :hover, :focus-visible) {
+  background: transparent;
+}
+.bar:is(:active, :hover, :focus-visible)::after {
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.pane.focused .paneHead {
+  box-shadow: inset 0 -2px var(--accent);
+  color: var(--text-primary);
+}
+.paneHead .rendererBadge {
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  line-height: 1.35;
+  color: var(--text-muted);
+  background: var(--bg-hover);
+  font-size: var(--size-xs);
+  flex: none;
+}
+.paneHead .tool:focus-visible {
+  outline-offset: -2px;
+}
+.pane {
+  container-type: inline-size;
+}
+@container (max-width:364px) {
+  .paneHead {
+    gap: 1px;
+    padding-inline: 5px;
+  }
+  .paneHead .tool {
+    width: 21px;
+  }
+  .paneHead .rendererBadge {
+    display: none;
+  }
+  .ptyHost {
+    padding: 6px 6px 3px 8px;
+  }
+}
+@container (max-width:240px) {
+  .paneHead .paneLabel {
+    min-width: 20px;
+  }
+  .paneHead .dot {
+    display: none;
+  }
+  .paneHead .tool {
+    width: 19px;
+  }
+}
+.ptyHost,
+.ptyHost .xterm,
+.ptyHost .xterm .xterm-viewport {
+  background-color: var(--terminal-bg);
+}

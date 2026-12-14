@@ -1,0 +1,137 @@
+/* Native chrome and app surfaces. xterm palettes remain independent. */
+:root {
+  color-scheme: dark;
+  --size-xs: 11px;
+  --size-sm: 12px;
+  --size-body: 13px;
+  --size-md: 14px;
+  --size-lg: 16px;
+  --size-title: 22px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 13px;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23798798' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --motion: 140ms ease;
+  --bg-canvas: #101318;
+  --bg-surface: #171b22;
+  --bg-chrome: #14181e;
+  --bg-elevated: #1d222b;
+  --bg-input: #10141a;
+  --bg-hover: #252b34;
+  --bg-active: #2e3743;
+  --bg-glass: rgba(17, 21, 28, 0.76);
+  --glass-edge: rgba(237, 246, 255, 0.13);
+  --border-subtle: #262c35;
+  --border-default: #343c47;
+  --border-strong: #525d6d;
+  --text-primary: #ebeff5;
+  --text-secondary: #c1cad6;
+  --text-muted: #9ca8ba;
+  --text-on-accent: #0c1921;
+  --mint: #66dbb6;
+  --blue: #87baff;
+  --violet: #baa7ff;
+  --amber: #f5c16f;
+  --rose: #ff9bae;
+  --status-ok: #72d7ae;
+  --status-warn: #f3bc74;
+  --status-danger: #ff95a0;
+  --scrim: rgba(3, 6, 10, 0.53);
+  --switch-handle: #fff;
+  --swatch-mark: #101318;
+  --shadow-menu: 0 6px 24px rgba(0, 0, 0, 0.32), 0 1px 4px rgba(0, 0, 0, 0.18);
+  --shadow-dialog: 0 22px 72px rgba(0, 0, 0, 0.42), 0 3px 12px rgba(0, 0, 0, 0.18);
+  --art-bg: #101e29;
+  --art-border: #2c424c;
+  --art-caption: #c2d6dd;
+  --sample-dark: #141820;
+  --sample-slate: #343e50;
+  --sample-light: #f6f8fc;
+  --sample-ink: #b9c5d5;
+}
+:root[data-theme='slate'] {
+  --bg-canvas: #222936;
+  --bg-surface: #2a3241;
+  --bg-chrome: #262e3b;
+  --bg-elevated: #303a4b;
+  --bg-input: #1e2531;
+  --bg-hover: #364153;
+  --bg-active: #414e63;
+  --bg-glass: rgba(33, 42, 57, 0.8);
+  --border-subtle: #374252;
+  --border-default: #48556a;
+  --border-strong: #68788d;
+  --text-primary: #f1f5fa;
+  --text-secondary: #d4dce9;
+  --text-muted: #aebed4;
+  --art-bg: #202e40;
+  --art-border: #41576a;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-canvas: #fff;
+  --bg-surface: #f6f8fa;
+  --bg-chrome: #f1f4f8;
+  --bg-elevated: #fff;
+  --bg-input: #fff;
+  --bg-hover: #e8edf3;
+  --bg-active: #dae3ef;
+  --bg-glass: rgba(244, 247, 251, 0.84);
+  --glass-edge: rgba(21, 35, 54, 0.13);
+  --border-subtle: #e5eaf0;
+  --border-default: #ccd5df;
+  --border-strong: #94a3b5;
+  --text-primary: #19232e;
+  --text-secondary: #364556;
+  --text-muted: #586677;
+  --text-on-accent: #fff;
+  --mint: #006e58;
+  --blue: #135eb6;
+  --violet: #6743b7;
+  --amber: #925000;
+  --rose: #b42f55;
+  --status-ok: #096843;
+  --status-warn: #915006;
+  --status-danger: #b5223e;
+  --shadow-menu: 0 6px 24px rgba(27, 43, 64, 0.13), 0 1px 3px rgba(27, 43, 64, 0.06);
+  --shadow-dialog: 0 22px 64px rgba(21, 40, 71, 0.18), 0 3px 12px rgba(21, 40, 71, 0.08);
+  --scrim: rgba(40, 54, 76, 0.22);
+  --art-bg: #edf4f8;
+  --art-border: #d1dee8;
+  --art-caption: #3f5668;
+}
+:root,
+[data-accent='mint'] {
+  --accent: var(--mint);
+}
+[data-accent='blue'] {
+  --accent: var(--blue);
+}
+[data-accent='violet'] {
+  --accent: var(--violet);
+}
+[data-accent='amber'] {
+  --accent: var(--amber);
+}
+[data-accent='rose'] {
+  --accent: var(--rose);
+}
+:root {
+  --bg-accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --status-ok-soft: color-mix(in srgb, var(--status-ok) 11%, transparent);
+  --status-warn-soft: color-mix(in srgb, var(--status-warn) 12%, transparent);
+  --status-danger-soft: color-mix(in srgb, var(--status-danger) 11%, transparent);
+  --accent-hover: color-mix(in srgb, var(--accent) 90%, var(--text-primary));
+  --focus-ring: color-mix(in srgb, var(--accent) 24%, transparent);
+  --scroll-thumb: color-mix(in srgb, var(--text-muted) 42%, transparent);
+  --glass-hover: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  --glass-input: color-mix(in srgb, var(--bg-input) 48%, transparent);
+  --selection: color-mix(in srgb, var(--accent) 24%, var(--bg-canvas));
+}

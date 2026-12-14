@@ -1,0 +1,37 @@
+# Only the entry server is published. The other two sshd processes share
+# its network namespace, with independent filesystems and host keys.
+x-auth: &auth
+  USER_NAME: ops
+  PUBLIC_KEY: "${SHELLCRAFT_TEST_PUBLIC_KEY:?Use pnpm run test:docker}"
+  PASSWORD_ACCESS: "false"
+  SUDO_ACCESS: "false"
+x-server: &server
+  image: ghcr.io/linuxserver/openssh-server@sha256:ae9a29b4d2cc60991396f770ada9b63bff70dbbdc270975db8abf0d319109dcf
+  volumes:
+    - ./scripts/forward.conf:/config/sshd/sshd_config.d/00-forward.conf:ro
+  healthcheck:
+    test: ["CMD-SHELL", "nc -z 127.0.0.1 $$LISTEN_PORT && test -s /config/ssh_host_keys/ssh_host_ed25519_key.pub"]
+    interval: 2s
+    timeout: 2s
+    retries: 30
+
+services:
+  entry:
+    <<: *server
+    environment:
+      <<: *auth
+      LISTEN_PORT: "2222"
+    ports:
+      - "127.0.0.1::2222"
+  middle:
+    <<: *server
+    network_mode: service:entry
+    environment:
+      <<: *auth
+      LISTEN_PORT: "2223"
+  target:
+    <<: *server
+    network_mode: service:entry
+    environment:
+      <<: *auth
+      LISTEN_PORT: "2224"

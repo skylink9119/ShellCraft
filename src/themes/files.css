@@ -1,0 +1,442 @@
+.filesPanel {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--size-sm);
+  min-width: 0;
+}
+.fileHead,
+.fileTab,
+.fileTools,
+.fileNav,
+.crumbs,
+.fileAlert,
+.dropNotice,
+.discard,
+.editorInfo,
+.taskRow,
+.queueSummary {
+  display: flex;
+  align-items: center;
+}
+.fileHead {
+  flex: none;
+  gap: 5px;
+  padding: 0 7px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-chrome);
+  height: 36px;
+}
+.fileHead svg,
+.fileNav svg,
+.fileRow svg,
+.fileMenu svg,
+.taskRow svg {
+  width: 14px;
+  height: 14px;
+}
+.fileTab,
+.follow {
+  height: 29px;
+  flex: none;
+  padding: 0 7px;
+  gap: 6px;
+}
+.fileTools {
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.fileTab[aria-expanded='true'],
+.filesPanel .tool.on,
+.filesPanel .enabled,
+.dropNotice,
+.fileTab svg {
+  color: var(--accent);
+}
+.fileTools .tool,
+.fileNav .tool,
+.fileRow .tool,
+.fileHead .tool,
+.fileAlert .tool {
+  width: 27px;
+  height: 25px;
+}
+.filePath {
+  font-size: var(--size-xs);
+}
+.fileNav,
+.fileAlert,
+.queueSummary {
+  min-height: 31px;
+  flex: none;
+  gap: 6px;
+  padding: 0 13px 0 7px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--size-xs);
+}
+.fileNav > span {
+  white-space: nowrap;
+}
+.crumbs {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.crumbs button {
+  gap: 2px;
+  padding: 3px;
+  font: var(--size-sm) var(--mono);
+}
+.crumbs button:last-child {
+  color: var(--text-primary);
+}
+.crumbs svg {
+  width: 11px;
+  color: var(--text-muted);
+}
+.fileScroll {
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+}
+.fileRow {
+  height: 28px;
+  display: grid;
+  grid-template-columns: 18px minmax(120px, 1fr) 90px 55px 164px 26px;
+  gap: 6px;
+  align-items: center;
+  padding: 0 10px 0 14px;
+  min-width: 540px;
+  font-size: var(--size-xs);
+  font-variant-numeric: tabular-nums;
+}
+.fileRow.captions {
+  height: 25px;
+  background: var(--bg-chrome);
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  z-index: 1;
+}
+.fileRow:not(.captions):hover,
+.taskRow:hover {
+  background: var(--bg-hover);
+}
+.fileRow.chosen {
+  box-shadow: inset 2px 0 var(--accent);
+  background: var(--bg-accent-soft);
+}
+.fileRow input {
+  width: 12px;
+  height: 12px;
+}
+.fileRow input:disabled {
+  visibility: hidden;
+}
+.fileName {
+  min-width: 0;
+  color: var(--text-primary);
+  border-radius: 2px;
+  font-size: var(--size-sm);
+  text-align: left;
+  gap: 7px;
+}
+.fileName.dir svg {
+  color: var(--blue);
+  fill: var(--focus-ring);
+}
+.fileName.link svg {
+  color: var(--violet);
+}
+.fileName.file svg {
+  color: var(--text-secondary);
+}
+.fileName span {
+  white-space: pre;
+}
+.fileAlert {
+  color: var(--status-warn);
+  justify-content: space-between;
+}
+.fileEmpty {
+  padding: 19px;
+  text-align: center;
+  font-size: var(--size-sm);
+}
+.fileMenu {
+  position: fixed;
+  z-index: 20;
+  border: 1px solid var(--border-default);
+  background: var(--bg-elevated);
+  padding: 5px;
+  box-shadow: var(--shadow-menu);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  width: 191px;
+}
+.fileMenu button,
+.starPath {
+  width: 100%;
+  padding: var(--space-2) 10px;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.fileMenu button:last-child {
+  color: var(--status-danger);
+}
+.modeGrid .checks {
+  padding: 5px var(--space-3);
+  justify-content: space-between;
+}
+.modeGrid b {
+  font-size: var(--size-sm);
+  width: 63px;
+}
+.starPath {
+  font: var(--size-body) var(--mono);
+  text-align: left;
+}
+.starPath svg {
+  color: var(--status-warn);
+  width: 14px;
+}
+.dropNotice {
+  position: absolute;
+  inset: 4px;
+  gap: var(--space-3);
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius-sm);
+  justify-content: center;
+  background: var(--bg-elevated);
+  z-index: 3;
+  pointer-events: none;
+}
+.queueSummary {
+  padding: 0 var(--space-4);
+}
+.taskRow {
+  gap: 14px;
+  padding: var(--space-2) 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--size-sm);
+  color: var(--text-primary);
+}
+.taskRow > svg {
+  color: var(--accent);
+}
+.taskRow small {
+  display: block;
+  color: var(--text-muted);
+}
+.taskRow progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  accent-color: var(--accent);
+  margin-top: 6px;
+}
+.sessionDialog.codeDialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, 94vw);
+  height: 85vh;
+  padding: 0;
+  background: var(--bg-canvas);
+}
+.codeDialog .fileHead {
+  height: 44px;
+  padding: 0 var(--space-3);
+  gap: 10px;
+  font: var(--size-body) var(--mono);
+}
+.codeDialog .fileHead button {
+  white-space: nowrap;
+}
+.editorHost {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.editorHost .cm-editor {
+  height: 100%;
+  font-size: var(--size-md);
+}
+.editorHost .cm-scroller {
+  font-family: var(--mono);
+  line-height: 1.6;
+}
+.editorHost .cm-editor.cm-focused {
+  outline: none;
+}
+.editorHost .cm-line {
+  padding: 0 var(--space-3);
+}
+.editorInfo,
+.discard {
+  flex: none;
+  padding: 6px 14px;
+  font-size: var(--size-sm);
+  gap: 14px;
+  color: var(--text-secondary);
+}
+.editorInfo select {
+  font-size: var(--size-sm);
+  padding: var(--space-1) 28px var(--space-1) var(--space-2);
+}
+.discard,
+.dirty {
+  color: var(--status-warn);
+}
+.editorInfo [role='status'] {
+  color: var(--text-secondary);
+}
+@container (max-width:600px) {
+  .fileRow {
+    grid-template-columns: 15px minmax(86px, 1fr) 78px 38px 26px;
+    min-width: 278px;
+    gap: var(--space-1);
+    padding-inline: 7px;
+  }
+  .fileRow time,
+  .fileRow.captions span:last-child {
+    display: none;
+  }
+  .fileHead {
+    gap: 2px;
+    padding: 0 3px;
+  }
+  .fileTab {
+    padding: 0 var(--space-1);
+  }
+}
+
+.fileRule {
+  height: 15px;
+  width: 1px;
+  flex: none;
+  background: var(--border-default);
+  margin-inline: 5px;
+}
+.fileRow > :nth-child(3) {
+  text-align: right;
+  padding-right: 8px;
+}
+.fileRow > :nth-child(4) {
+  justify-self: center;
+}
+.modeBadge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--text-secondary);
+  font: var(--size-xs)/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  padding: 0 4px;
+}
+.fileRow.chosen,
+.fileRow.chosen:hover {
+  background: var(--bg-accent-soft);
+}
+.editorHost .cm-editor,
+.editorHost .cm-scroller {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+.editorHost .cm-editor .cm-gutters {
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border-right: 1px solid var(--border-subtle);
+  padding-inline: 4px;
+}
+.editorHost .cm-editor .cm-content {
+  caret-color: var(--accent);
+  padding: 12px 0;
+}
+.editorHost .cm-editor :is(.cm-activeLine, .cm-activeLineGutter) {
+  background: var(--bg-accent-soft);
+}
+.editorHost .cm-editor .cm-activeLineGutter {
+  color: var(--accent);
+}
+.editorHost .cm-editor .cm-cursor {
+  border-left-color: var(--accent);
+}
+.editorHost .cm-editor.cm-focused .cm-selectionBackground,
+.editorHost .cm-editor .cm-selectionBackground {
+  background: var(--selection);
+}
+.editorInfo {
+  background: var(--bg-chrome);
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.editorInfo [data-level='ok'] {
+  color: var(--status-ok);
+}
+.editorInfo [data-level='warn'] {
+  color: var(--status-warn);
+}
+.editorInfo [data-level='danger'] {
+  color: var(--status-danger);
+  overflow-wrap: anywhere;
+}
+.editorInfo select:focus-visible {
+  border-color: var(--accent);
+}
+@container (max-width:550px) {
+  .fileRule {
+    margin-inline: 2px;
+  }
+  .fileTools .tool {
+    width: 23px;
+  }
+  .fileHead .fileTab {
+    font-size: var(--size-xs);
+  }
+}
+
+.filesPanel:has(.fileTab[aria-expanded='false']) .fileHead {
+  height: 31px;
+}
+@container (max-width:495px) {
+  .fileTools .follow span,
+  .fileTab[aria-label] span {
+    display: none;
+  }
+  .fileTools .follow {
+    width: 23px;
+    justify-content: center;
+    padding: 0;
+  }
+  .filesPanel .fileHead {
+    gap: 1px;
+  }
+}
+@container (max-width:385px) {
+  .fileTools .tool,
+  .fileTools .follow {
+    width: 20px;
+  }
+  .fileTab {
+    padding: 0 2px;
+    gap: 2px;
+  }
+  .fileRule {
+    margin: 0 1px;
+  }
+  .fileHead .tool:last-child {
+    width: 20px;
+  }
+}
