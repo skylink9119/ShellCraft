@@ -2,7 +2,7 @@
 
 ShellCraft 是一款面向 macOS、Windows 和 Linux 的开源桌面 SSH 客户端。可以在同一个工作区管理会话、分屏运行终端、通过 SFTP 编辑远程文件、查看主机监控和配置端口转发。AI 助手按需启用。
 
-[隐私政策 / Privacy Policy](PRIVACY.md) · [从源码启动](#从源码启动) · [打包说明](#三端打包与交付) · [三平台检查结果](https://github.com/skylink9119/ShellCraft/actions/workflows/check.yml)
+[Code signing policy / 代码签名政策](CODE_SIGNING.md) · [隐私政策 / Privacy Policy](PRIVACY.md) · [从源码启动](#从源码启动) · [打包说明](#三端打包与交付) · [三平台检查结果](https://github.com/skylink9119/ShellCraft/actions/workflows/check.yml)
 
 [0.6.2 复审与历次修复记录](docs/audit-fixes.md)　·　[MIT 许可证](LICENSE)　·　[架构设计与目录树](docs/architecture.md)　·　[Tauri IPC 契约与 AI 流式事件](docs/ipc.md)　·　[三端检查工作流](.github/workflows/check.yml)　·　[安装包工作流](.github/workflows/release.yml)
 
