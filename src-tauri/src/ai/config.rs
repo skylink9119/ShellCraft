@@ -178,7 +178,7 @@ impl Catalog {
         tmp.persist(&self.0).map_err(|_| "IO")?;
         Ok(())
     }
-    fn edit(&self, store: &Store, edit: Edit) -> Result<Reply> {
+    fn lock_file(&self) -> Result<File> {
         fs::create_dir_all(self.0.parent().ok_or("IO")?).map_err(|_| "IO")?;
         let lock = File::options()
             .create(true)
@@ -188,13 +188,22 @@ impl Catalog {
             .open(self.0.with_extension("lock"))
             .map_err(|_| "IO")?;
         fs2::FileExt::lock_exclusive(&lock).map_err(|_| "BUSY")?;
+        Ok(lock)
+    }
+    fn edit(&self, store: &Store, edit: Edit) -> Result<Reply> {
+        let _lock = self.lock_file()?;
         let mut data = self.read()?;
         let rows = &mut data.rows;
         let mut saved_id = None;
         let check = |key: &Option<Key>| -> Result<()> {
             use crate::platform::credentials::VaultState;
             if key.as_ref().is_some_and(|k| k.backend == Backend::Vault)
-                && store.lock().map_err(|_| "BUSY")?.state().map_err(vault)? != VaultState::Unlocked
+                && store
+                    .lock()
+                    .unwrap_or_else(|poison| poison.into_inner())
+                    .state()
+                    .map_err(vault)?
+                    != VaultState::Unlocked
             {
                 return Err("LOCKED");
             }
@@ -240,7 +249,7 @@ impl Catalog {
                     let id = spec.prefix() + &uid();
                     let backend = store
                         .lock()
-                        .map_err(|_| "BUSY")?
+                        .unwrap_or_else(|poison| poison.into_inner())
                         .insert(&id, value.as_bytes())
                         .map_err(vault)?;
                     created = Some(Key { id, backend });
@@ -269,7 +278,7 @@ impl Catalog {
             }
             store
                 .lock()
-                .map_err(|_| "BUSY")?
+                .unwrap_or_else(|poison| poison.into_inner())
                 .remove(k.backend, &k.id)
                 .map_err(vault)
         };
@@ -311,6 +320,7 @@ impl Catalog {
         id: String,
     ) -> Result<(Spec, Option<Zeroizing<String>>)> {
         tauri::async_runtime::spawn_blocking(move || {
+            let _lock = self.lock_file()?;
             let item = self
                 .read()?
                 .rows
@@ -324,7 +334,7 @@ impl Catalog {
                 }
                 let bytes = store
                     .lock()
-                    .map_err(|_| "BUSY")?
+                    .unwrap_or_else(|poison| poison.into_inner())
                     .get(k.backend, &k.id)
                     .map_err(vault)?
                     .ok_or("MISSING_SECRET")?;

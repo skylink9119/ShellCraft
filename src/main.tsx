@@ -93,7 +93,7 @@ function Splitter({ axis, limit }: { axis: 'width' | 'height'; limit: number }) 
 function App() {
   useBindings()
   const prefs = usePreferences()
-  const { theme, glass } = useAppearance()
+  const { theme, scheme, glass } = useAppearance()
   const hasTabs = useSessions((s) => Object.keys(s.sessions).length > 0)
   const palette = useWorkspace((s) => s.palette)
   const [size, setSize] = useState([window.innerWidth, window.innerHeight] as const)
@@ -124,7 +124,13 @@ function App() {
   )
   const sideWidth = prefs.sidebar ? Math.max(188, Math.min(maxSide, prefs.width)) : 0
   return (
-    <div className="shell" data-theme={theme} data-glass={glass} data-accent={prefs.accent}>
+    <div
+      className="shell"
+      data-theme={theme}
+      data-scheme={scheme}
+      data-glass={glass}
+      data-accent={prefs.accent}
+    >
       <ResizeEdges />
       {prefs.sidebar && (
         <div className="side" style={{ width: sideWidth }}>

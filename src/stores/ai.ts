@@ -1,3 +1,4 @@
+import { subscribeOnce } from '../utils/subscription'
 import { create } from 'zustand'
 import { listen } from '@tauri-apps/api/event'
 import { desktop, call, failure } from '../utils/ipc'
@@ -112,21 +113,23 @@ export function receive(e: EventBody) {
   if (!c || !a) return
   const answer = applyEvent(a, e, 'code' in e ? failure(e.code) : '')
   if (answer === a) return
+  if (answer.state !== 'busy') cancelled.delete(e.requestId)
   patch(
     id,
     a.mode === 'inline' ? { inline: answer } : { messages: [...c.messages.slice(0, -1), answer] },
   )
 }
-const ready = desktop
-  ? Promise.all(
-      (['ai:delta', 'ai:risk', 'ai:done', 'ai:error'] as (keyof Events)[]).map((name) =>
-        listen<EventBody>(name, (e) => receive(e.payload)),
-      ),
-    ).then(
-      () => true,
-      () => false,
-    )
-  : Promise.resolve(false)
+const aiReady = subscribeOnce(async () => {
+  const names: (keyof Events)[] = ['ai:delta', 'ai:risk', 'ai:done', 'ai:error']
+  const off: (() => void)[] = []
+  try {
+    for (const name of names) off.push(await listen<EventBody>(name, (e) => receive(e.payload)))
+  } catch (e) {
+    for (const stop of off) stop()
+    throw e
+  }
+})
+const cancelled = new Set<string>()
 if (desktop) void configure({ op: 'list' }).catch((e) => useAI.setState({ error: failure(e) }))
 export async function ask(
   id: string,
@@ -168,10 +171,21 @@ export async function ask(
       : { thread: c.thread, draft: null, input: '', messages: [...c.messages.slice(-23), answer] },
   )
   try {
-    if (!(await ready)) throw 'AI_EVENTS'
+    if (!desktop) throw 'NO_DESKTOP'
+    await aiReady().catch(() => {
+      throw 'AI_EVENTS'
+    })
+    if (cancelled.delete(answer.id)) {
+      receive({ sessionId: id, requestId: answer.id, seq: 1, reason: 'cancelled' })
+      return
+    }
     if (running(chat(id))?.id !== answer.id) return
     await call('ai_start', { request })
+    if (cancelled.delete(answer.id)) {
+      void call('ai_cancel', { sessionId: id, requestId: answer.id }).catch(() => {})
+    }
   } catch (e) {
+    cancelled.delete(answer.id)
     receive({
       sessionId: id,
       requestId: answer.id,
@@ -183,7 +197,10 @@ export async function ask(
 }
 export function cancelAI(id: string) {
   const a = running(chat(id))
-  if (a) void call('ai_cancel', { sessionId: id, requestId: a.id }).catch(() => {})
+  if (a) {
+    cancelled.add(a.id)
+    void call('ai_cancel', { sessionId: id, requestId: a.id }).catch(() => {})
+  }
 }
 export function fillAI(leaf: string, line: string) {
   const ids = targets()

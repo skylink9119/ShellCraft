@@ -46,7 +46,7 @@ fn leaf(parent: &RemotePath, name: &str) -> Result<String> {
 fn conn(pool: &Connections, id: &str) -> Result<Arc<Connection>> {
     pool.0
         .lock()
-        .map_err(|_| READ)?
+        .unwrap_or_else(|poison| poison.into_inner())
         .get(id)
         .cloned()
         .ok_or("CLOSED")

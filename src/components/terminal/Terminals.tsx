@@ -19,7 +19,7 @@ import { geometry, type Rect } from '../../utils/layout'
 import type { Session } from '../../types/session'
 import { sessionPage, reconnect, updateRatio, useSessions } from '../../stores/sessions'
 import { useWorkspace } from '../../stores/workspace'
-import { useLook, themes } from '../../themes/terminal'
+import { resolveTerminalTheme, useLook } from '../../themes/terminal'
 import { Tool } from '../Chrome'
 import { attach } from './engine'
 type Prompt = { text: string; accept: () => void; link: boolean }
@@ -85,7 +85,7 @@ function Pane({
   }
   const [prompt, ask] = useState<Prompt | null>(null)
   const { patch, split, remove } = useSessions()
-  const theme = themes[useLook((p) => p.theme)]
+  const theme = resolveTerminalTheme(useLook((p) => p.theme))
   const focused = s.focus === id,
     sessionId = s.id
   useEffect(() => {

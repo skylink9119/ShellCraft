@@ -19,9 +19,18 @@ function address(host: string, port: number) {
 }
 export function Forwards() {
   const sessions = useSessions((s) => s.sessions)
-  const [chosen, choose] = useState(active()?.id ?? '')
+  const initial = active()
+  const [chosen, choose] = useState(initial?.id ?? '')
+  const [profileId, setProfileId] = useState(initial?.profile.id ?? '')
   const [busy, work] = useState(false)
-  const current = sessions[chosen] ?? Object.values(sessions)[0]
+  const list = Object.values(sessions)
+  const exact = sessions[chosen]
+  const reconnected = !exact && profileId ? list.find((s) => s.profile.id === profileId) : undefined
+  const current = exact ?? reconnected ?? (!chosen ? list[0] : undefined)
+  const missing = !current && !!chosen && list.length > 0
+  useEffect(() => {
+    if (reconnected) choose(reconnected.id)
+  }, [reconnected])
   const close = () => openDialog(null)
   return (
     <Modal close={close}>
@@ -37,8 +46,16 @@ export function Forwards() {
         <div className="forwards">
           <label>
             SSH 会话
-            <select disabled={busy} value={current.id} onChange={(e) => choose(e.target.value)}>
-              {Object.values(sessions).map((s, i) => (
+            <select
+              disabled={busy}
+              value={current.id}
+              onChange={(e) => {
+                const next = sessions[e.target.value]
+                choose(e.target.value)
+                setProfileId(next?.profile.id ?? '')
+              }}
+            >
+              {list.map((s, i) => (
                 <option key={s.id} value={s.id}>
                   {i + 1} · {s.profile.name}　{s.profile.user}@{s.profile.host}:{s.profile.port}
                   {s.offline ? ' · 已断线' : ''}
@@ -47,6 +64,32 @@ export function Forwards() {
             </select>
           </label>
           <Rules key={current.id} s={current} busy={busy} work={work} />
+        </div>
+      ) : missing ? (
+        <div className="forwards">
+          <p className="warn">原 SSH 会话已关闭。请手动选择其他会话，避免误操作目标主机。</p>
+          <label>
+            选择其他会话
+            <select
+              value=""
+              onChange={(e) => {
+                const next = sessions[e.target.value]
+                if (!next) return
+                choose(next.id)
+                setProfileId(next.profile.id)
+              }}
+            >
+              <option value="" disabled>
+                请选择 SSH 会话…
+              </option>
+              {list.map((s, i) => (
+                <option key={s.id} value={s.id}>
+                  {i + 1} · {s.profile.name}　{s.profile.user}@{s.profile.host}:{s.profile.port}
+                  {s.offline ? ' · 已断线' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       ) : (
         <p>请先连接 SSH 会话，再添加端口转发。</p>

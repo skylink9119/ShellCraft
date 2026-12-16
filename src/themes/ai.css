@@ -386,8 +386,8 @@
 .aiSelection {
   position: absolute;
   z-index: 4;
-  top: 36px;
-  right: 8px;
+  bottom: 12px;
+  right: 14px;
   max-width: 96%;
   padding: 3px;
   border: 1px solid var(--border-default);

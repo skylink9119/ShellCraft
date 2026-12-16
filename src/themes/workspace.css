@@ -916,17 +916,17 @@ aside .nav.selected svg {
   color: var(--text-on-accent);
 }
 .hero canvas {
-  filter: saturate(0.67);
+  filter: saturate(0.78);
 }
-:root[data-theme='light'] .hero canvas {
-  filter: saturate(0.48) brightness(1.35);
-  opacity: 0.76;
+:root[data-scheme='light'] .hero canvas {
+  filter: saturate(0.75);
+  opacity: 0.88;
 }
-:root[data-theme='light'] .hero:after {
+:root[data-scheme='light'] .hero:after {
   background: linear-gradient(
     90deg,
-    var(--art-bg) 5%,
-    color-mix(in srgb, var(--art-bg) 91%, transparent) 32%,
+    var(--art-bg) 6%,
+    color-mix(in srgb, var(--art-bg) 92%, transparent) 34%,
     transparent 78%
   );
 }
@@ -977,12 +977,25 @@ aside .nav.selected svg {
   background: var(--sample-dark);
   color: var(--sample-ink);
 }
+.themeSample[data-preview='midnight'] {
+  background: var(--sample-midnight);
+}
 .themeSample[data-preview='slate'] {
   background: var(--sample-slate);
+}
+.themeSample[data-preview='nord'] {
+  background: var(--sample-nord);
+}
+.themeSample[data-preview='espresso'] {
+  background: var(--sample-espresso);
 }
 .themeSample[data-preview='light'] {
   background: var(--sample-light);
   color: var(--sample-slate);
+}
+.themeSample[data-preview='paper'] {
+  background: var(--sample-paper);
+  color: var(--sample-paper-ink);
 }
 .themeSample[data-preview='system'] {
   background: linear-gradient(115deg, var(--sample-light) 49.5%, var(--sample-dark) 50%);

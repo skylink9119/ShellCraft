@@ -4662,7 +4662,7 @@ dependencies = [
 
 [[package]]
 name = "shellcraft"
-version = "0.6.3"
+version = "0.6.4"
 dependencies = [
  "aes-gcm",
  "argon2 0.5.3",

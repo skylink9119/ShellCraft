@@ -286,7 +286,7 @@ impl Library {
         })?;
         let bytes = store
             .lock()
-            .map_err(|_| "BUSY")?
+            .unwrap_or_else(|poison| poison.into_inner())
             .get(saved.backend, &saved.id)
             .map_err(credential_error)?
             .ok_or("MISSING_SECRET")?;
@@ -402,7 +402,7 @@ impl Library {
                         let id = format!("ssh-{}", uid());
                         let backend = store
                             .lock()
-                            .map_err(|_| "BUSY")?
+                            .unwrap_or_else(|poison| poison.into_inner())
                             .insert(&id, s.as_bytes())
                             .map_err(credential_error)?;
                         let r = Ref { id, backend };
@@ -420,7 +420,7 @@ impl Library {
                 if r.backend == Backend::Vault
                     && store
                         .lock()
-                        .map_err(|_| "BUSY")?
+                        .unwrap_or_else(|poison| poison.into_inner())
                         .state()
                         .map_err(credential_error)?
                         != crate::platform::credentials::VaultState::Unlocked
@@ -435,7 +435,7 @@ impl Library {
             if let Some(r) = added {
                 store
                     .lock()
-                    .map_err(|_| "BUSY")?
+                    .unwrap_or_else(|poison| poison.into_inner())
                     .remove(r.backend, &r.id)
                     .map_err(|_| "SECRET_CLEANUP")?;
             }
@@ -443,7 +443,7 @@ impl Library {
         let (view, pending) = result?;
         if changing && pending {
             let done = self.locked(true, |book| {
-                let keychain = store.lock().map_err(|_| "BUSY")?;
+                let keychain = store.lock().unwrap_or_else(|poison| poison.into_inner());
                 book.retired
                     .retain(|r| keychain.remove(r.backend, &r.id).is_err());
                 Ok(book.retired.is_empty())

@@ -34,7 +34,7 @@ async fn with_store<T: Send + 'static>(
 ) -> Result<T> {
     let store = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let mut guard = store.lock().map_err(|_| Failure::Internal)?;
+        let mut guard = store.lock().unwrap_or_else(|poison| poison.into_inner());
         f(&mut guard)
     })
     .await
@@ -70,6 +70,9 @@ async fn vault_unlock(
     password: String,
     create: bool,
 ) -> Result<VaultState> {
+    if !cfg!(target_os = "linux") {
+        return Err(Failure::NativeUnavailable);
+    }
     let password = Zeroizing::new(password);
     with_store(state, move |s| {
         s.unlock(&password, create)?;
@@ -80,6 +83,9 @@ async fn vault_unlock(
 
 #[tauri::command]
 async fn vault_lock(state: State<'_, Store>) -> Result<VaultState> {
+    if !cfg!(target_os = "linux") {
+        return Err(Failure::NativeUnavailable);
+    }
     with_store(state, |s| {
         s.lock();
         s.state()

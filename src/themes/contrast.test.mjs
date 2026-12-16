@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 const tokens = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8')
-const accents = ['mint', 'blue', 'violet', 'amber', 'rose']
+const accents = ['mint', 'cyan', 'blue', 'indigo', 'violet', 'rose', 'coral', 'amber']
 function rgb(hex) {
   const s = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex
   return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16))
@@ -18,7 +18,9 @@ const palette = (selector) =>
     [...block(selector).matchAll(/--([\w-]+):\s*#([\da-f]+);/gi)].map((m) => [m[1], m[2]]),
   )
 const base = palette(':root {')
-describe.each(['obsidian', 'slate', 'light'])('%s text on accent', (mode) => {
+describe.each(['obsidian', 'midnight', 'slate', 'nord', 'espresso', 'light', 'paper'])(
+  '%s text on accent',
+  (mode) => {
   const selector = mode === 'obsidian' ? ':root {' : "data-theme='" + mode + "'"
   const colors = { ...base, ...palette(selector) }
   it('keeps muted glass text legible over white and black', () => {

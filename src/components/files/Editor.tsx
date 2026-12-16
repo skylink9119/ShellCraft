@@ -1,4 +1,4 @@
-import { useColorMode } from '../../themes/appearance'
+import { useColorScheme } from '../../themes/appearance'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { basicSetup } from 'codemirror'
 import { EditorView } from '@codemirror/view'
@@ -41,7 +41,7 @@ export default function Editor({ id, path, close }: { id: string; path: string; 
     [leaving, ask] = useState(false),
     [message, say] = useState('')
   const modeSeq = useRef(0)
-  const light = useColorMode() === 'light'
+  const light = useColorScheme() === 'light'
   const lightRef = useRef(light)
   const colors = useRef(new Compartment())
   const mac = useOS() === 'macos'

@@ -3,6 +3,9 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import { usePreferences, useWorkspace, type AppTheme } from '../stores/workspace'
 import { desktop } from '../utils/ipc'
 
+export type ColorMode = Exclude<AppTheme, 'system'>
+export type ColorScheme = 'light' | 'dark'
+
 function media(query: string) {
   const media = typeof matchMedia === 'function' ? matchMedia(query) : undefined
   const subscribe = (change: () => void) => {
@@ -19,14 +22,20 @@ function media(query: string) {
 }
 const useSystemLight = media('(prefers-color-scheme: light)')
 const useReducedTransparency = media('(prefers-reduced-transparency: reduce)')
-export function resolveMode(preference: AppTheme, light: boolean) {
+export function resolveMode(preference: AppTheme, light: boolean): ColorMode {
   return preference === 'system' ? (light ? 'light' : 'obsidian') : preference
 }
-export function useColorMode() {
+export function isLightTheme(mode: ColorMode) {
+  return mode === 'light' || mode === 'paper'
+}
+export function useColorMode(): ColorMode {
   return resolveMode(
     usePreferences((p) => p.theme),
     useSystemLight(),
   )
+}
+export function useColorScheme(): ColorScheme {
+  return isLightTheme(useColorMode()) ? 'light' : 'dark'
 }
 export function useAppearance() {
   useLayoutEffect(() => {
@@ -45,15 +54,16 @@ export function useAppearance() {
   const reduced = useReducedTransparency()
   const [available, allow] = useState(true)
   const glass = desktop && mac && enabled && !reduced && available
-  const scheme = theme === 'light' ? 'light' : 'dark'
+  const scheme: ColorScheme = isLightTheme(theme) ? 'light' : 'dark'
   const native = preference === 'system' ? null : scheme
   useLayoutEffect(() => {
     const root = document.documentElement
     root.dataset.theme = theme
+    root.dataset.scheme = scheme
     root.dataset.accent = tint
     root.dataset.glass = String(glass)
     document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', scheme)
-  }, [theme, tint, glass, scheme])
+  }, [theme, scheme, tint, glass])
   useLayoutEffect(() => {
     if (!desktop) return
     let current = true
@@ -74,5 +84,5 @@ export function useAppearance() {
       current = false
     }
   }, [native])
-  return { theme, glass }
+  return { theme, scheme, glass }
 }

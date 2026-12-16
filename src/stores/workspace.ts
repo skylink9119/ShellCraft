@@ -4,8 +4,17 @@ import type { Environment, VaultState } from '../types/ipc'
 import { call, desktop, failure } from '../utils/ipc'
 
 export type Page = `ssh:${string}` | 'welcome' | 'system' | 'security' | 'shortcuts' | 'settings'
-export const accents = ['mint', 'blue', 'violet', 'amber', 'rose'] as const
-export const appThemes = ['system', 'obsidian', 'slate', 'light'] as const
+export const accents = ['mint', 'cyan', 'blue', 'indigo', 'violet', 'rose', 'coral', 'amber'] as const
+export const appThemes = [
+  'system',
+  'obsidian',
+  'midnight',
+  'slate',
+  'nord',
+  'espresso',
+  'light',
+  'paper',
+] as const
 export type AppTheme = (typeof appThemes)[number]
 export type Accent = (typeof accents)[number]
 export const defaults = {

@@ -346,16 +346,40 @@ summary {
 .trust code {
   color: var(--accent);
 }
+.terminalSectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.terminalSectionHead h2 {
+  margin: 0;
+}
+.terminalSectionHead .plain svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+}
+.themeGroupLabel {
+  font-size: var(--size-xs);
+  font-weight: 550;
+  color: var(--text-muted);
+  margin: 14px 0 8px;
+}
 .themeList {
   display: grid;
   gap: var(--space-2);
-  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(146px, 100%), 1fr));
 }
 .themeList button {
   display: block;
   font-size: var(--size-xs);
   text-align: left;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 10px var(--space-3);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
@@ -685,18 +709,73 @@ select,
 }
 
 /* Keep the original xterm cells selectable and its scrollback intact. */
+.ptyHost .xterm-screen .terminalQrLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
 .ptyHost .terminalQr {
   position: absolute;
-  z-index: 2;
   background: var(--terminal-bg);
   pointer-events: none;
+}
+.ptyHost .terminalQrInner {
+  position: absolute;
+  left: 0;
+  right: 0;
   display: grid;
   place-items: center;
-  container-type: size;
+  pointer-events: none;
 }
 .ptyHost .xterm-screen .terminalQr canvas {
   position: static;
-  width: min(100cqw, 100cqh);
-  height: min(100cqw, 100cqh);
+  max-width: 100%;
+  max-height: 100%;
   image-rendering: pixelated;
+  border-radius: 3px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+}
+.ptyHost .terminalQr .qrZoomBtn {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  pointer-events: auto;
+  padding: 1px 7px;
+  font-size: var(--size-xs);
+  line-height: 1.5;
+  border-radius: 999px;
+  background: rgba(14, 17, 22, 0.78);
+  color: #f4f7fb;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  opacity: 0.34;
+  transition:
+    opacity var(--motion),
+    background var(--motion);
+}
+.ptyHost .terminalQr[data-compact='true'] .qrZoomBtn {
+  opacity: 0.78;
+}
+.ptyHost .terminalQr .qrZoomBtn:is(:hover, :focus-visible) {
+  opacity: 0.96;
+}
+.ptyHost .terminalQr .qrZoomBtn:hover {
+  background: rgba(14, 17, 22, 0.94);
+  color: #ffffff;
+}
+.qrDialog {
+  width: min(500px, 92vw);
+}
+.qrZoomStage {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+.qrZoomStage canvas {
+  image-rendering: pixelated;
+  border-radius: 4px;
 }

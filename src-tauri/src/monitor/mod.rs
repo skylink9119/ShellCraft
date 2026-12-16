@@ -72,7 +72,7 @@ fn lookup(connections: &Connections, id: &str) -> Result<Arc<Connection>> {
     connections
         .0
         .lock()
-        .map_err(|_| UNAVAILABLE)?
+        .unwrap_or_else(|poison| poison.into_inner())
         .get(id)
         .cloned()
         .ok_or(UNAVAILABLE)
@@ -225,7 +225,8 @@ pub async fn process_prepare(
         .map_err(|_| STALE)?;
     let (name, start) = identity(&out, pid).ok_or(STALE)?;
     let token = uuid::Uuid::new_v4().to_string();
-    *c.pending_process.lock().map_err(|_| STALE)? = Some(Pending {
+    let mut pending = c.pending_process.lock().unwrap_or_else(|p| p.into_inner());
+    *pending = Some(Pending {
         token: token.clone(),
         pid,
         start,
@@ -247,7 +248,7 @@ pub async fn process_signal(
     let p = c
         .pending_process
         .lock()
-        .map_err(|_| STALE)?
+        .unwrap_or_else(|poison| poison.into_inner())
         .take()
         .filter(|p| p.token == token && p.created.elapsed() < Duration::from_secs(30))
         .ok_or(STALE)?;

@@ -275,7 +275,11 @@ function Settings() {
                 <i />
               </span>
               <span>
-                {['跟随系统', '曜石黑', '石板灰', '浅色'][i]}
+                {
+                  ['跟随系统', '曜石黑', '午夜蓝', '石板灰', '北境极夜', '暖焙暗咖', '纯净浅色', '暖纸护眼'][
+                    i
+                  ]
+                }
                 {theme === prefs.theme && <Check />}
               </span>
             </button>
@@ -283,14 +287,16 @@ function Settings() {
         </div>
         <div className="box">
           <Row title="强调色">
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               {accents.map((color, i) => (
                 <button
                   key={color}
                   className="swatch"
                   data-accent={color}
                   aria-pressed={prefs.accent === color}
-                  aria-label={['薄荷绿', '天空蓝', '紫罗兰', '琥珀金', '玫瑰红'][i]}
+                  aria-label={
+                    ['薄荷绿', '冰川青', '天空蓝', '靛海蓝', '紫罗兰', '玫瑰红', '珊瑚橙', '琥珀金'][i]
+                  }
                   onClick={() => prefs.set({ accent: color })}
                 >
                   {prefs.accent === color && <Check />}

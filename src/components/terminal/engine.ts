@@ -60,6 +60,7 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
     ended = false,
     ack = 0,
     frame = 0,
+    resizeTimer = 0,
     renderId = 0
   let gl: WebglAddon | undefined, lig: LigaturesAddon | undefined
   function resize() {
@@ -110,8 +111,14 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
     }
   }
   terminal.onResize(({ cols, rows }) => {
-    if (paneId && !ended)
-      void call('pty_resize', { paneId, cols, rows }).catch(() => finish('连接已关闭'))
+    if (!paneId || ended) return
+    clearTimeout(resizeTimer)
+    resizeTimer = window.setTimeout(() => {
+      if (!paneId || dead || ended) return
+      void call('pty_resize', { paneId, cols, rows }).catch((e) => {
+        if (e === 'CLOSED') finish('连接已关闭')
+      })
+    }, 90)
   })
   const lookOff = useLook.subscribe((next, prev) => {
     terminal.options = options(next)
@@ -287,6 +294,7 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
       lookOff()
       observer.disconnect()
       cancelAnimationFrame(frame)
+      clearTimeout(resizeTimer)
       clearTimeout(timer)
       element.removeEventListener('paste', blockPaste, true)
       element.removeEventListener('contextmenu', context, true)

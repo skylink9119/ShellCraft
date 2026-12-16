@@ -3,7 +3,7 @@ import { listen } from '@tauri-apps/api/event'
 import { create } from 'zustand'
 import type { Sample } from '../types/ipc'
 import type { useSessions } from './sessions'
-type Track = Sample & { history: number[] }
+type Track = Sample & { history: number[]; misses: number }
 export const useMonitor = create<{ tracks: Record<string, Track> }>(() => ({ tracks: {} }))
 export function bindMonitor(sessionsStore: typeof useSessions) {
   sessionsStore.subscribe(({ sessions }, prev) => {
@@ -23,9 +23,20 @@ export function bindMonitor(sessionsStore: typeof useSessions) {
       const { tracks } = useMonitor.getState(),
         prev = tracks[id]
       if (prev && p.seq <= prev.seq) return
+      if (!p.stats) {
+        if (!prev) return
+        const misses = prev.misses + 1
+        useMonitor.setState({
+          tracks: {
+            ...tracks,
+            [id]: { ...prev, seq: p.seq, misses, stats: misses >= 3 ? null : prev.stats },
+          },
+        })
+        return
+      }
       const history = prev?.history.slice(-59) ?? []
-      if (p.stats?.cpuPct != null) history.push(p.stats.cpuPct)
-      useMonitor.setState({ tracks: { ...tracks, [id]: { ...p, history } } })
+      if (p.stats.cpuPct != null) history.push(p.stats.cpuPct)
+      useMonitor.setState({ tracks: { ...tracks, [id]: { ...p, history, misses: 0 } } })
     }),
   )
 }

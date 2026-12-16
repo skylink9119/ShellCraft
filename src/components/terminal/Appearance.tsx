@@ -1,13 +1,29 @@
-import { base, themes, useLook, type Appearance } from '../../themes/terminal'
-import { Check } from 'lucide-react'
+import {
+  base,
+  companionTerminalTheme,
+  lightTerminalThemes,
+  resolveTerminalTheme,
+  themes,
+  useLook,
+  type Appearance,
+  type TerminalTheme,
+} from '../../themes/terminal'
+import { useColorMode } from '../../themes/appearance'
+import { Check, Sparkles } from 'lucide-react'
+
 export function TerminalSettings() {
   const look = useLook()
-  const theme = themes[look.theme]
-  return (
-    <>
-      <h2>终端外观</h2>
+  const mode = useColorMode()
+  const theme = resolveTerminalTheme(look.theme)
+  const suggested = companionTerminalTheme[mode]
+  const names = Object.keys(themes) as TerminalTheme[]
+  const darkNames = names.filter((n) => !lightTerminalThemes.has(n))
+  const lightNames = names.filter((n) => lightTerminalThemes.has(n))
+
+  function renderGrid(list: TerminalTheme[]) {
+    return (
       <div className="themeList">
-        {(Object.keys(themes) as Appearance['theme'][]).map((name) => {
+        {list.map((name) => {
           const t = themes[name]
           return (
             <button
@@ -20,8 +36,8 @@ export function TerminalSettings() {
                 <i style={{ color: t.green! }}>❯</i> ls <em style={{ color: t.blue! }}>~/src</em>
               </div>
               <span>
-                {[t.red, t.green, t.yellow, t.blue, t.magenta].map((c) => (
-                  <i key={c} style={{ background: c! }} />
+                {[t.red, t.green, t.yellow, t.blue, t.magenta].map((c, i) => (
+                  <i key={i} style={{ background: c! }} />
                 ))}
                 {name === look.theme && <Check />}
               </span>
@@ -30,6 +46,28 @@ export function TerminalSettings() {
           )
         })}
       </div>
+    )
+  }
+
+  return (
+    <>
+      <div className="terminalSectionHead">
+        <h2>终端外观</h2>
+        <button
+          type="button"
+          className="plain"
+          disabled={look.theme === suggested}
+          title={'切换到与当前外观搭配的 ' + suggested}
+          onClick={() => look.update({ theme: suggested })}
+        >
+          <Sparkles />
+          匹配当前外观（{suggested}）
+        </button>
+      </div>
+      <div className="themeGroupLabel">深色配色（{darkNames.length}）</div>
+      {renderGrid(darkNames)}
+      <div className="themeGroupLabel">浅色配色（{lightNames.length}）</div>
+      {renderGrid(lightNames)}
       <div
         className="previewText"
         style={{
