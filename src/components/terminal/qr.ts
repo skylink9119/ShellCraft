@@ -17,7 +17,7 @@ export type QrCode = {
   width: number
   rows: number
   size: number
-  pixels: Uint8Array
+  pixels: Uint8Array<ArrayBuffer>
 }
 
 function validateQr(pixels: Uint8Array, size: number) {
