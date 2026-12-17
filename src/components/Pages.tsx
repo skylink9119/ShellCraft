@@ -1,3 +1,4 @@
+import { literalInput } from '../utils/literalInput'
 import { configure } from '../stores/ai'
 import { useState, type ReactNode } from 'react'
 import { ArrowRight, Check, ChevronRight, LockKeyhole, RefreshCw, Terminal, Unlock } from 'lucide-react'
@@ -217,6 +218,7 @@ function Security() {
                 <label>
                   主密码
                   <input
+                    {...literalInput}
                     type="password"
                     name="password"
                     autoComplete="off"
@@ -229,6 +231,7 @@ function Security() {
                   <label>
                     确认主密码
                     <input
+                      {...literalInput}
                       type="password"
                       name="confirm"
                       autoComplete="off"

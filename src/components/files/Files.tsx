@@ -1,3 +1,4 @@
+import { literalInput } from '../../utils/literalInput'
 import { sessionIdOf } from '../../utils/page'
 import { lazy, Suspense, useEffect, useRef, useState, useMemo } from 'react'
 import { open } from '@tauri-apps/plugin-dialog'
@@ -500,6 +501,7 @@ function FilePanel({ session: s, max }: { session: Session; max: number }) {
           <label>
             远端绝对路径
             <input
+              {...literalInput}
               autoFocus
               placeholder="/var/log"
               value={jump}

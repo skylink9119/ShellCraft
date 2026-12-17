@@ -1,3 +1,4 @@
+import { literalInput } from '../../utils/literalInput'
 import { useEffect, useRef, useState } from 'react'
 import { open } from '@tauri-apps/plugin-dialog'
 import { Check, FolderOpen, KeyRound, LoaderCircle, ShieldCheck, Trash2, X } from 'lucide-react'
@@ -74,6 +75,7 @@ function Dialog({ model: m }: { model: Modal }) {
           <label>
             分组路径
             <input
+              {...literalInput}
               required
               autoFocus
               value={path}
@@ -299,6 +301,7 @@ function ProfileForm({
               <label>
                 会话名称
                 <input
+                  {...literalInput}
                   autoFocus
                   value={p.name}
                   onChange={(e) => put({ name: e.target.value })}
@@ -308,6 +311,7 @@ function ProfileForm({
               <label>
                 分组
                 <input
+                  {...literalInput}
                   list="groups"
                   placeholder="根目录"
                   value={p.group}
@@ -324,6 +328,7 @@ function ProfileForm({
               <label>
                 主机地址
                 <input
+                  {...literalInput}
                   required
                   value={p.host}
                   onChange={(e) => put({ host: e.target.value })}
@@ -346,6 +351,7 @@ function ProfileForm({
               <label>
                 用户名
                 <input
+                  {...literalInput}
                   required
                   value={p.user}
                   onChange={(e) => put({ user: e.target.value })}
@@ -374,6 +380,7 @@ function ProfileForm({
                 私钥文件
                 <div className="flex items-center gap-2">
                   <input
+                    {...literalInput}
                     required
                     className="grow"
                     value={p.identityFile}
@@ -401,6 +408,7 @@ function ProfileForm({
           <label>
             {isKey ? '私钥口令' : '密码'}
             <input
+              {...literalInput}
               ref={ref}
               type="password"
               autoComplete="off"
@@ -479,6 +487,7 @@ function ProfileForm({
                 <label>
                   跳板路径 · ProxyJump
                   <input
+                    {...literalInput}
                     placeholder="入口,内网跳板"
                     list="jumpNames"
                     value={p.proxyJump}

@@ -386,9 +386,10 @@
 .aiSelection {
   position: absolute;
   z-index: 4;
-  bottom: 12px;
-  right: 14px;
-  max-width: 96%;
+  visibility: hidden;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  user-select: none;
   padding: 3px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
@@ -397,6 +398,13 @@
   box-shadow: var(--shadow-menu);
   gap: 1px;
   flex-wrap: wrap;
+}
+.aiSelection .selectionCopy {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  min-width: 68px;
+  justify-content: center;
+  font-weight: 600;
 }
 .aiSelection button {
   padding: 6px;

@@ -1,3 +1,4 @@
+import { literalInput } from '../../utils/literalInput'
 import {
   base,
   companionTerminalTheme,
@@ -93,6 +94,7 @@ export function TerminalSettings() {
         <label>
           首选等宽字体
           <input
+            {...literalInput}
             value={look.font}
             placeholder="系统默认回退栈"
             onChange={(e) => look.update({ font: e.target.value })}

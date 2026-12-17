@@ -1,3 +1,4 @@
+import { literalInput } from '../../utils/literalInput'
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowRightLeft, Plus, Play, Square, X, Trash2, RefreshCw } from 'lucide-react'
 import { active, openDialog } from '../../stores/ops'
@@ -219,6 +220,7 @@ function Rules({ s, busy, work }: { s: Session; busy: boolean; work: (busy: bool
                 <label>
                   {remote ? '本地' : '远端'}目标主机
                   <input
+                    {...literalInput}
                     required
                     value={host}
                     onChange={(e) => rename(e.target.value)}

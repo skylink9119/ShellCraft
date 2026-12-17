@@ -1,3 +1,4 @@
+import { literalInput } from '../../utils/literalInput'
 import { useState, useRef } from 'react'
 import { Plus, Trash2, Check, Square, X, PlugZap } from 'lucide-react'
 import { Modal } from '../ops/Shared'
@@ -152,6 +153,7 @@ export function Settings() {
           <label>
             显示名称
             <input
+              {...literalInput}
               maxLength={64}
               value={draft.name}
               onChange={(e) => update({ name: e.target.value })}
@@ -161,7 +163,7 @@ export function Settings() {
         <label>
           Base URL
           <input
-            spellCheck={false}
+            {...literalInput}
             maxLength={1024}
             value={draft.baseUrl}
             onChange={(e) => update({ baseUrl: e.target.value })}
@@ -180,10 +182,10 @@ export function Settings() {
           <label>
             模型 ID
             <input
+              {...literalInput}
               maxLength={180}
               value={draft.model}
               placeholder="输入服务端模型 ID"
-              spellCheck={false}
               onChange={(e) => update({ model: e.target.value })}
             />
           </label>
@@ -202,6 +204,7 @@ export function Settings() {
         <label>
           API Key
           <input
+            {...literalInput}
             type="password"
             autoComplete="new-password"
             maxLength={4096}
@@ -239,6 +242,7 @@ export function Settings() {
         <label>
           系统提示词
           <textarea
+            {...literalInput}
             maxLength={4096}
             rows={3}
             value={draft.system}

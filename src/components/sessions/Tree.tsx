@@ -1,3 +1,4 @@
+import { literalInput } from '../../utils/literalInput'
 import { useState } from 'react'
 import {
   ChevronDown,
@@ -121,6 +122,7 @@ export function Tree() {
       <label className="treeSearch">
         <Search />
         <input
+          {...literalInput}
           aria-label="搜索会话"
           type="search"
           placeholder="搜索会话…"

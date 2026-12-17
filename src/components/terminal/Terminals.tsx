@@ -1,3 +1,5 @@
+import { SelectionTools } from './SelectionTools'
+import { literalInput } from '../../utils/literalInput'
 import { visibleControls } from '../../utils/controls'
 import { diagnose, showInline } from '../../stores/ai'
 import { Sparkles } from 'lucide-react'
@@ -175,18 +177,21 @@ function Pane({
           <X />
         </Tool>
       </div>
-      <div className="ptyHost" ref={host} />
-      {selection && focused && (
-        <div className="aiSelection" onPointerDown={(e) => e.preventDefault()}>
-          <button onClick={() => explain('explain')}>
-            <Sparkles />
-            AI 解释输出
-          </button>
-          <button onClick={() => explain('fix')}>AI 排查修复</button>
-          <button aria-label="隐藏选区工具" onClick={() => selected(false)}>
-            <X />
-          </button>
-        </div>
+      {/* xterm suppresses onSelectionChange when the same range is selected again. */}
+      <div
+        className="ptyHost"
+        ref={host}
+        onMouseUp={(event) => {
+          if (event.button === 0 && engine.current?.terminal.hasSelection()) selected(true)
+        }}
+      />
+      {selection && visible && focused && !searching && !prompt && engine.current && (
+        <SelectionTools
+          terminal={engine.current.terminal}
+          copy={engine.current.copy}
+          explain={explain}
+          close={() => selected(false)}
+        />
       )}
       {searching && (
         <div
@@ -197,6 +202,7 @@ function Pane({
           }}
         >
           <input
+            {...literalInput}
             autoFocus
             aria-label="查找"
             className={missed ? 'missed' : ''}

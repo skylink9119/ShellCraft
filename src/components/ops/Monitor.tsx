@@ -1,3 +1,4 @@
+import { literalInput } from '../../utils/literalInput'
 import { sessionIdOf } from '../../utils/page'
 import { useEffect, useState } from 'react'
 import { Activity, ChevronDown, ChevronUp, RefreshCw, Search, OctagonX, HardDrive } from 'lucide-react'
@@ -109,6 +110,7 @@ function Processes({ id }: { id: string }) {
         <label className="opsFind">
           <Search />
           <input
+            {...literalInput}
             placeholder="进程名、PID 或用户"
             value={query}
             onChange={(e) => {

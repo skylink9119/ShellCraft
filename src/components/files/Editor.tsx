@@ -1,3 +1,4 @@
+import { literalAttributes } from '../../utils/literalInput'
 import { useColorScheme } from '../../themes/appearance'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { basicSetup } from 'codemirror'
@@ -63,6 +64,7 @@ export default function Editor({ id, path, close }: { id: string; path: string; 
           doc: doc.text,
           extensions: [
             basicSetup,
+            EditorView.contentAttributes.of(literalAttributes),
             colors.current.of(lightRef.current ? [] : oneDark),
             EditorState.readOnly.of(!doc.atomic),
             EditorView.editable.of(doc.atomic),

@@ -1,3 +1,4 @@
+import { literalInput } from '../utils/literalInput'
 import { sessionIdOf } from '../utils/page'
 import { openAI, showInline, showSettings } from '../stores/ai'
 import { Sparkles } from 'lucide-react'
@@ -469,6 +470,7 @@ export function Palette() {
         <label>
           <Search />
           <input
+            {...literalInput}
             placeholder="搜索命令、会话、标签或工作区操作…"
             value={query}
             onChange={(e) => {

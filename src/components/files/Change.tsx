@@ -1,3 +1,4 @@
+import { literalInput } from '../../utils/literalInput'
 import { useState } from 'react'
 import type { Entry, Change } from '../../types/files'
 import { Modal } from '../ops/Shared'
@@ -87,6 +88,7 @@ export function ChangeDialog({
         <label>
           名称
           <input
+            {...literalInput}
             autoFocus
             value={name}
             onChange={(e) => set(e.target.value)}

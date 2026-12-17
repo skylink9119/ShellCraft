@@ -1,3 +1,4 @@
+import { literalAttributes } from '../../utils/literalInput'
 import { attachQr } from './qr'
 import { cwd } from '../../stores/files'
 import { oscPath } from '../../utils/files'
@@ -53,6 +54,8 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
     return true
   })
   terminal.open(element)
+  for (const [name, value] of Object.entries(literalAttributes))
+    terminal.textarea?.setAttribute(name, value)
   const detachQr = attachQr(terminal)
   const os = useWorkspace.getState().env?.os ?? fallbackOS
   let paneId = '',
@@ -148,9 +151,16 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
     pasting ? send(encoder.encode(text)) : input(leaf, text, encoder.encode(text)),
   )
   terminal.onBinary((text) => send(Uint8Array.from(text, (c) => c.charCodeAt(0))))
-  function copy() {
+  async function copy() {
     const text = terminal.getSelection()
-    if (text) void writeText(text).catch(() => warn('无法写入剪贴板'))
+    if (!text) return false
+    try {
+      await writeText(text)
+      return true
+    } catch {
+      warn('无法写入剪贴板')
+      return false
+    }
   }
   let timer = 0
   terminal.onSelectionChange(() => {

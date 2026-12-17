@@ -1,3 +1,4 @@
+import { literalInput } from '../../utils/literalInput'
 import { DrawerTabs } from '../ops/Shared'
 import { Forwards } from './Forwards'
 import { AIPanel } from '../ai/Assistant'
@@ -123,6 +124,7 @@ function Edit({ item }: { item: Snippet }) {
         <label>
           分组
           <input
+            {...literalInput}
             list="snippet-groups"
             maxLength={40}
             value={draft.group}
@@ -137,6 +139,7 @@ function Edit({ item }: { item: Snippet }) {
         <label>
           名称
           <input
+            {...literalInput}
             autoFocus
             maxLength={80}
             value={draft.name}
@@ -147,8 +150,8 @@ function Edit({ item }: { item: Snippet }) {
       <label>
         单行命令
         <input
+          {...literalInput}
           className="mono"
-          spellCheck={false}
           placeholder="journalctl -u {{service}} -n {{lines}}"
           maxLength={4096}
           value={draft.command}
@@ -257,9 +260,9 @@ function Insert({ item, targets }: { item: Snippet; targets: string[] }) {
         <label key={key}>
           {key}
           <input
+            {...literalInput}
             autoFocus={i === 0}
             autoComplete="off"
-            spellCheck={false}
             maxLength={1024}
             value={Object.hasOwn(values, key) ? values[key] : ''}
             onChange={(e) => set({ ...values, [key]: e.target.value })}
@@ -323,6 +326,7 @@ export function Snippets({ max }: { max: number }) {
       <label className="opsFind">
         <Search />
         <input
+          {...literalInput}
           placeholder="搜索名称、分组或命令"
           value={query}
           onChange={(e) => search(e.target.value)}

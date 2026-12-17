@@ -1,3 +1,4 @@
+import { literalInput } from '../../utils/literalInput'
 import { DrawerTabs } from '../ops/Shared'
 import { sessionIdOf } from '../../utils/page'
 import { useEffect, useRef, useState } from 'react'
@@ -399,6 +400,7 @@ function Chat({ s, inline = false }: { s: Session; inline?: boolean }) {
         </button>
         <div className="prompt">
           <textarea
+            {...literalInput}
             ref={input}
             rows={inline ? 2 : 3}
             value={value}
