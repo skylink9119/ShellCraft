@@ -115,7 +115,7 @@ ShellCraft/
 | 密钥存储 | Keychain | Credential Manager | Secret Service，不可用时使用 Vault |
 
 - 标题栏空白处设置 `data-tauri-drag-region`。页签和控件可单独交互。Rust 创建唯一的 `main` 窗口，避免配置文件自动生成第二个窗口。启动时只探测 Agent 传输层，750 ms 超时，不发起签名或转发。
-- 键位显示和匹配共用一张表。仅已接管的动作调用 `preventDefault`。IME 组合输入、已处理事件和 Ctrl+C/D/Z/R 透传。⌘I / Ctrl+I 打开当前分屏的 AI 命令框。由 xterm 的 custom key handler 在终端焦点内消费剪贴板动作，多行粘贴先确认。
+- 仅已接管的动作调用 `preventDefault`。IME 组合输入、已处理事件和 Ctrl+D/Z/R 透传。xterm 的 custom key handler 在终端焦点内处理剪贴板快捷键。默认 Ctrl+C 只在有选区时复制，Ctrl+V 粘贴，两者可在偏好设置中关闭。读取剪贴板前记录目标，读取后和确认时核对目标，多行粘贴先确认。
 - 本机路径只由 Rust 的 `dirs`、Tauri 路径解析器和 `PathBuf` 构造。UI 接收的配置路径只用于展示。`RemotePath` 用绝对根、斜杠、词法折叠和单段文件名校验，拒绝 NUL、反斜杠以及非法子名称。此策略不支持名称含反斜杠的 POSIX 文件。词法规范化不解析符号链接，不能替代服务端权限判断。
 - 编辑器工作文本统一用 LF。保存时按打开时记录的格式恢复 LF 或 CRLF，保留末尾空行；混合换行和孤立 CR 不自动重写。从 Tauri 原生拖放事件或原生对话框取得本机路径，用户确认后通过 Rust 本机文件句柄读写，远端文件名必须经过 `child` 校验。前端字体变量 `--mono` 包含指定的等宽及中日韩回退栈，具体字形依赖已安装字体。
 

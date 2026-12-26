@@ -11,6 +11,7 @@ import { SearchAddon } from '@xterm/addon-search'
 import type { WebglAddon } from '@xterm/addon-webgl'
 import type { LigaturesAddon } from '@xterm/addon-ligatures'
 import { needsConfirmation } from '../../utils/controls'
+import { sameTargets } from '../../utils/route'
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { writeText, readText } from '@tauri-apps/plugin-clipboard-manager'
 import { openUrl } from '@tauri-apps/plugin-opener'
@@ -22,6 +23,7 @@ import '@xterm/xterm/css/xterm.css'
 
 export interface Callbacks {
   selection: (v: boolean) => void
+  copied: (v: boolean) => void
   status: (error?: string) => void
   search: () => void
   renderer: (r: string) => void
@@ -151,37 +153,45 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
     pasting ? send(encoder.encode(text)) : input(leaf, text, encoder.encode(text)),
   )
   terminal.onBinary((text) => send(Uint8Array.from(text, (c) => c.charCodeAt(0))))
+  let timer = 0,
+    revision = 0
   async function copy() {
     const text = terminal.getSelection()
-    if (!text) return false
+    if (!text) return
+    clearTimeout(timer)
+    const current = revision
     try {
       await writeText(text)
-      return true
+      if (!dead && current === revision) cb.copied(true)
     } catch {
+      if (!dead && current === revision) cb.copied(false)
       warn('无法写入剪贴板')
-      return false
     }
   }
-  let timer = 0
   terminal.onSelectionChange(() => {
+    revision++
+    cb.copied(false)
     cb.selection(terminal.hasSelection())
     clearTimeout(timer)
     if (usePreferences.getState().selectCopy) timer = window.setTimeout(copy, 140)
   })
-  function paste(text: string) {
+  function paste(text: string, ids = targets()) {
     if (dead || ended || !text || !paneId) return
-    const ids = targets()
+    if (!ids.includes(leaf) || !sameTargets(ids, targets())) {
+      warn('粘贴目标已改变，已取消')
+      return
+    }
     const put = () => {
-      if (!dead && !ended) {
-        if (!ids.includes(leaf) || !dispatch(ids, text)) warn('粘贴目标已改变，已取消')
-      }
+      if (!dead && !ended && !dispatch(ids, text)) warn('粘贴目标已改变，已取消')
     }
     if (needsConfirmation(text)) cb.confirm(text, put)
     else put()
   }
   function pasteClipboard() {
+    if (dead || ended || !paneId) return
+    const ids = targets()
     void readText()
-      .then(paste)
+      .then((text) => paste(text, ids))
       .catch(() => warn('无法读取剪贴板'))
   }
   function blockPaste(e: ClipboardEvent) {
@@ -207,7 +217,11 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
   element.addEventListener('contextmenu', context, true)
   terminal.attachCustomKeyEventHandler((e) => {
     if (e.isComposing) return true
-    const action = match(os, e, true)
+    const ctrlClipboard =
+      e.ctrlKey && usePreferences.getState().ctrlClipboard
+        ? { hasSelection: terminal.hasSelection() }
+        : undefined
+    const action = match(os, e, true, ctrlClipboard)
     const find =
       e.key?.toLowerCase() === 'f' &&
       (os === 'macos' ? e.metaKey && !e.ctrlKey : e.ctrlKey && e.shiftKey) &&

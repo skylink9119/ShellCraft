@@ -12,8 +12,27 @@ const press = (key: string, metaKey = false, shiftKey = false) => ({
 describe.each(['macos', 'linux', 'windows'] as const)('%s', (os) => {
   const mac = os === 'macos'
   it('leaves control signals alone', () => {
-    for (const key of ['c', 'd', 'z', 'r', 'b', 'i', 'k', 'j'])
+    for (const key of ['c', 'v', 'd', 'z', 'r', 'b', 'i', 'k', 'j'])
       expect(match(os, press(key), true)).toBeUndefined()
+  })
+  it('copies only with a selection and keeps Ctrl+C available for interrupts', () => {
+    const selected = { hasSelection: true }
+    const empty = { hasSelection: false }
+    expect(match(os, press('C'), true, selected)).toBe('copy')
+    expect(match(os, press('c'), true, empty)).toBeUndefined()
+    expect(match(os, press('v'), true, selected)).toBe('paste')
+    expect(match(os, press('V'), true, empty)).toBe('paste')
+    for (const key of ['d', 'z', 'r', 'b', 'i', 'k', 'j'])
+      expect(match(os, press(key), true, selected)).toBeUndefined()
+  })
+  it('leaves Ctrl+C/V to other inputs, the IME and previously handled events', () => {
+    const selected = { hasSelection: true }
+    for (const key of ['c', 'v']) {
+      expect(match(os, press(key), false, selected)).toBeUndefined()
+      for (const flag of ['isComposing', 'altKey', 'defaultPrevented', 'metaKey']) {
+        expect(match(os, { ...press(key), [flag]: true }, true, selected)).toBeUndefined()
+      }
+    }
   })
   it('scopes clipboard to a terminal', () => {
     for (const key of ['c', 'v']) {

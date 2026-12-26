@@ -258,8 +258,16 @@ function Security() {
     </>
   )
 }
+const ctrlHelp = '选中文字时按 Ctrl+C 复制，未选中时按 Ctrl+C 中断命令。按 Ctrl+V 粘贴。'
+const switches = [
+  ['sidebar', '显示侧栏'],
+  ['glassSidebar', '侧栏毛玻璃效果', 'macOS 使用原生材质，降低透明度时自动切换为实底'],
+  ['log', '显示活动日志'],
+  ['ctrlClipboard', '终端 Ctrl+C 复制、Ctrl+V 粘贴', ctrlHelp + '使用 Vim 等需要 Ctrl+V 的程序时可关闭。'],
+  ['selectCopy', '终端选中即复制'],
+  ['rightPaste', '终端右键粘贴'],
+] as const
 function Settings() {
-  const labels = ['显示侧栏', '侧栏毛玻璃效果', '显示活动日志', '终端选中即复制', '终端右键粘贴']
   const prefs = usePreferences()
   return (
     <>
@@ -307,17 +315,11 @@ function Settings() {
               ))}
             </div>
           </Row>
-          {(['sidebar', 'glassSidebar', 'log', 'selectCopy', 'rightPaste'] as const).map((field, i) => (
-            <Row
-              key={field}
-              title={labels[i]!}
-              {...(field === 'glassSidebar'
-                ? { sub: 'macOS 使用原生材质，降低透明度时自动切换为实底' }
-                : {})}
-            >
+          {switches.map(([field, label, sub]) => (
+            <Row key={field} title={label} sub={sub ?? ''}>
               <button
                 role="switch"
-                aria-label={labels[i]}
+                aria-label={label}
                 aria-checked={prefs[field]}
                 className="switch"
                 onClick={() => prefs.set({ [field]: !prefs[field] })}
@@ -338,9 +340,11 @@ function Settings() {
   )
 }
 function Shortcuts() {
+  const ctrlClipboard = usePreferences((s) => s.ctrlClipboard)
+  const os = useOS()
   return (
     <>
-      <p>当前平台为 {osText[useOS()]}。按下组合键即可操作工作区。</p>
+      <p>当前平台为 {osText[os]}。按下组合键即可操作工作区。</p>
       <div className="box">
         {active.map((a) => (
           <Row key={a} title={bindings[a][0]}>
@@ -349,10 +353,10 @@ function Shortcuts() {
         ))}
       </div>
       <h2>终端快捷键</h2>
-      <p>在 Windows 和 Linux 终端中，工作区操作使用 Ctrl+Shift+K/B/J/I。Ctrl+K/B/J/I 会发送到远端。</p>
+      <p>{ctrlClipboard ? ctrlHelp : 'Ctrl+C 和 Ctrl+V 会发送到远端。可在偏好设置中开启复制和粘贴。'}</p>
       <p>
-        使用 AI 快捷键在当前终端生成命令。查找请使用 ⌘F 或 Ctrl+Shift+F。Ctrl+C、Ctrl+D、Ctrl+Z、Ctrl+R
-        始终留给终端。
+        含换行或控制字符的粘贴需要确认。查找请使用 {os === 'macos' ? '⌘F' : 'Ctrl+Shift+F'}。
+        {os !== 'macos' && '终端内的工作区操作使用 Ctrl+Shift+K/B/J/I，Ctrl+K/B/J/I 会发送到远端。'}
       </p>
       <div className="box">
         {(['copy', 'paste', 'ai'] as const).map((a) => (

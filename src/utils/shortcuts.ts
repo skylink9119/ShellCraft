@@ -31,11 +31,20 @@ export function keys(os: OS, action: Action, terminal = false) {
     bindings[action][1].toUpperCase(),
   ]
 }
-export function match(os: OS, e: Stroke, terminal: boolean): Action | undefined {
+export function match(
+  os: OS,
+  e: Stroke,
+  terminal: boolean,
+  ctrlClipboard?: { hasSelection: boolean },
+): Action | undefined {
   if (e.isComposing || e.defaultPrevented || e.altKey) return
-  if (os === 'macos' ? !e.metaKey || e.ctrlKey : !e.ctrlKey || e.metaKey) return
   const key = e.key.toLowerCase()
-  if (e.ctrlKey && !e.shiftKey && ['c', 'd', 'z', 'r'].includes(key)) return
+  if (terminal && ctrlClipboard && e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    if (key === 'c' && ctrlClipboard.hasSelection) return 'copy'
+    if (key === 'v') return 'paste'
+  }
+  if (os === 'macos' ? !e.metaKey || e.ctrlKey : !e.ctrlKey || e.metaKey) return
+  if (e.ctrlKey && !e.shiftKey && ['c', 'v', 'd', 'z', 'r'].includes(key)) return
   return (Object.keys(bindings) as Action[]).find((action) => {
     if ((action === 'copy' || action === 'paste') && !terminal) return false
     return bindings[action][1] === key && e.shiftKey === shifted(os, action, terminal)

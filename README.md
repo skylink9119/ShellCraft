@@ -1,10 +1,16 @@
-# ShellCraft · v0.6.5
+# ShellCraft · v0.6.6
 
 ShellCraft 是一款面向 macOS、Windows 和 Linux 的开源桌面 SSH 客户端。可以在同一个工作区管理会话、分屏运行终端、通过 SFTP 编辑远程文件、查看主机监控和配置端口转发。AI 助手按需启用。
 
 [Code signing policy / 代码签名政策](CODE_SIGNING.md) · [隐私政策 / Privacy Policy](PRIVACY.md) · [从源码启动](#从源码启动) · [打包说明](#三端打包与交付) · [三平台检查结果](https://github.com/skylink9119/ShellCraft/actions/workflows/check.yml)
 
 [0.6.2 复审与历次修复记录](docs/audit-fixes.md)　·　[MIT 许可证](LICENSE)　·　[架构设计与目录树](docs/architecture.md)　·　[Tauri IPC 契约与 AI 流式事件](docs/ipc.md)　·　[三端检查工作流](.github/workflows/check.yml)　·　[安装包工作流](.github/workflows/release.yml)
+
+## 0.6.6 更新
+
+- 终端选中文字后按 Ctrl+C 复制，未选中时仍可中断命令。Ctrl+V 粘贴，含换行或控制字符时需要确认。
+- 保留 Mac 的 ⌘C、⌘V 和 Windows、Linux 的 Ctrl+Shift+C、Ctrl+Shift+V。在偏好设置中关闭新增快捷键后，Ctrl+C 和 Ctrl+V 会发往远端。
+- 复制成功后选区旁显示「已复制」。读取剪贴板期间若粘贴目标发生变化，会取消粘贴。
 
 ## 0.6.5 更新
 
@@ -41,11 +47,14 @@ ShellCraft 是一款面向 macOS、Windows 和 Linux 的开源桌面 SSH 客户�
 
 | 操作 | macOS | Windows / Linux |
 |---|---|---|
-| 终端复制、粘贴 | ⌘C / ⌘V | Ctrl+Shift+C / V |
+| 终端复制、粘贴 | ⌘C / ⌘V | Ctrl+Shift+C / Ctrl+Shift+V |
+| 终端复制、粘贴（可关闭） | Ctrl+C / Ctrl+V | Ctrl+C / Ctrl+V |
 | 搜索终端内容 | ⌘F | Ctrl+Shift+F |
 | 内联 AI 命令 | ⌘I | 终端内 Ctrl+Shift+I，其他位置 Ctrl+I |
 | 命令面板 | ⌘K | 终端内 Ctrl+Shift+K，其他位置 Ctrl+K |
 | 侧栏 / 活动日志 | ⌘B / ⌘J | 终端内 Ctrl+Shift+B / J，其他位置 Ctrl+B / Ctrl+J |
+
+默认情况下，选中文字时按 Ctrl+C 复制，未选中时按 Ctrl+C 中断命令。Ctrl+V 粘贴剪贴板文本，含换行或控制字符时需要确认。若要在 Vim 等程序中使用原来的 Ctrl+V，可在「偏好设置」中关闭「终端 Ctrl+C 复制、Ctrl+V 粘贴」。原有平台快捷键仍然可用。
 
 ## 监控与命令
 

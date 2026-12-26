@@ -20,9 +20,10 @@ import {
 import { geometry, type Rect } from '../../utils/layout'
 import type { Session } from '../../types/session'
 import { sessionPage, reconnect, updateRatio, useSessions } from '../../stores/sessions'
-import { useWorkspace } from '../../stores/workspace'
+import { usePreferences, useWorkspace } from '../../stores/workspace'
 import { resolveTerminalTheme, useLook } from '../../themes/terminal'
-import { Tool } from '../Chrome'
+import { Tool, useOS } from '../Chrome'
+import { keys } from '../../utils/shortcuts'
 import { attach } from './engine'
 type Prompt = { text: string; accept: () => void; link: boolean }
 function Confirm({ prompt, close }: { prompt: Prompt; close: () => void }) {
@@ -81,6 +82,14 @@ function Pane({
     [match, toggleCase] = useState(false),
     [missed, miss] = useState(false)
   const [selection, selected] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const os = useOS()
+  const ctrlClipboard = usePreferences((p) => p.ctrlClipboard)
+  function shortcut(action: 'copy' | 'paste') {
+    const combo = keys(os, action)
+    const primary = combo.join(os === 'macos' ? '' : '+')
+    return ctrlClipboard ? primary + ' / Ctrl+' + combo.at(-1) : primary
+  }
   function explain(mode: 'explain' | 'fix') {
     const text = engine.current?.terminal.getSelection()
     if (text) diagnose(s.id, id, text, mode)
@@ -94,6 +103,7 @@ function Pane({
     const instance = attach(host.current!, sessionId, id, {
       renderer: setRenderer,
       selection: selected,
+      copied: setCopied,
       search: () => show(true),
       confirm: (text, accept, link) => ask({ text, accept, link: !!link }),
       status: (message) => {
@@ -161,10 +171,16 @@ function Pane({
         <Tool name="查找终端内容" onClick={() => show(!searching)}>
           <Search />
         </Tool>
-        <Tool name="复制选中内容" onClick={() => engine.current?.copy()}>
+        <Tool
+          name={`复制选中内容（${shortcut('copy')}）`}
+          onClick={() => {
+            engine.current?.terminal.focus()
+            void engine.current?.copy()
+          }}
+        >
           <Copy />
         </Tool>
-        <Tool name="粘贴" onClick={() => engine.current?.pasteClipboard()}>
+        <Tool name={`粘贴（${shortcut('paste')}）`} onClick={() => engine.current?.pasteClipboard()}>
           <ClipboardPaste />
         </Tool>
         <Tool name="左右分屏" onClick={() => split(s.id, id, 'x')}>
@@ -189,6 +205,7 @@ function Pane({
         <SelectionTools
           terminal={engine.current.terminal}
           copy={engine.current.copy}
+          copied={copied}
           explain={explain}
           close={() => selected(false)}
         />

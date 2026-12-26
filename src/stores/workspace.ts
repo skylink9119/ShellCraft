@@ -34,6 +34,7 @@ export const defaults = {
   accent: 'mint' as Accent,
   selectCopy: false,
   rightPaste: false,
+  ctrlClipboard: true,
 }
 type Preferences = typeof defaults
 export function mergePreferences<T extends Preferences>(saved: unknown, current: T): T {
