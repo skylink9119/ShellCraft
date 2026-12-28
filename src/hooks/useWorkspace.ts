@@ -1,4 +1,5 @@
 import { sessionIdOf } from '../utils/page'
+import { useSessions } from '../stores/sessions'
 import { showInline } from '../stores/ai'
 import { panel, toggleFiles } from '../stores/files'
 import { useEffect } from 'react'
@@ -14,10 +15,12 @@ export function perform(action: Action) {
   } else if (action === 'palette') showPalette(!palette)
   else if (action === 'sidebar' || action === 'log') {
     const id = sessionIdOf(useWorkspace.getState().page)
+    const zoomed = useSessions.getState().sessions[id]?.zoomed
+    if (action === 'log' && zoomed) useSessions.getState().patch(id, () => ({ zoomed: false }))
     if (action === 'log' && panel(id).open) {
       toggleFiles(id)
       prefs.set({ log: true })
-    } else prefs.set({ [action]: !prefs[action] })
+    } else prefs.set({ [action]: (action === 'log' && zoomed) || !prefs[action] })
     showPalette(false)
   } else if (action === 'settings' || action === 'shortcuts') go(action)
   else return false

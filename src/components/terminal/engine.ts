@@ -69,6 +69,7 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
     renderId = 0
   let gl: WebglAddon | undefined, lig: LigaturesAddon | undefined
   function resize() {
+    if (dead) return
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(() => {
       if (!dead && element.clientWidth > 25 && element.clientHeight > 25) fit.fit()
@@ -113,6 +114,8 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
       }
     } catch {
       if (!dead && id === renderId) fallback()
+    } finally {
+      if (id === renderId) resize()
     }
   }
   terminal.onResize(({ cols, rows }) => {
@@ -133,6 +136,9 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
   })
   const observer = new ResizeObserver(resize)
   observer.observe(element)
+  // Display scale changes and font swaps may change cells without resizing the host.
+  window.addEventListener('resize', resize)
+  document.fonts.addEventListener('loadingdone', resize)
   const encoder = new TextEncoder()
   let pending = Promise.resolve()
   function send(bytes: Uint8Array) {
@@ -173,7 +179,10 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
     cb.copied(false)
     cb.selection(terminal.hasSelection())
     clearTimeout(timer)
-    if (usePreferences.getState().selectCopy) timer = window.setTimeout(copy, 140)
+    if (terminal.hasSelection() && usePreferences.getState().selectCopy)
+      timer = window.setTimeout(() => {
+        if (usePreferences.getState().selectCopy && element.offsetWidth) void copy()
+      }, 140)
   })
   function paste(text: string, ids = targets()) {
     if (dead || ended || !text || !paneId) return
@@ -216,6 +225,7 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
   element.addEventListener('paste', blockPaste, true)
   element.addEventListener('contextmenu', context, true)
   terminal.attachCustomKeyEventHandler((e) => {
+    if (e.defaultPrevented) return false
     if (e.isComposing) return true
     const ctrlClipboard =
       e.ctrlKey && usePreferences.getState().ctrlClipboard
@@ -317,6 +327,8 @@ export function attach(element: HTMLDivElement, sessionId: string, leaf: string,
       unregister?.()
       lookOff()
       observer.disconnect()
+      window.removeEventListener('resize', resize)
+      document.fonts.removeEventListener('loadingdone', resize)
       cancelAnimationFrame(frame)
       clearTimeout(resizeTimer)
       clearTimeout(timer)

@@ -245,7 +245,10 @@ export function Monitor({ max }: { max: number }) {
   const id = useWorkspace((s) => sessionIdOf(s.page)),
     data = useMonitor((s) => s.tracks[id])
   const available = useSessions(
-    (s) => !!s.sessions[id] && Object.values(s.sessions[id]!.states).includes('ready'),
+    (s) =>
+      !!s.sessions[id] &&
+      !s.sessions[id]!.zoomed &&
+      Object.values(s.sessions[id]!.states).includes('ready'),
   )
   const expanded = useOps((s) => s.details === id && !!id)
   const height = Math.min(
@@ -320,7 +323,7 @@ export function Monitor({ max }: { max: number }) {
       </div>
       {expanded && (
         <div className="monitorDetails" style={{ height }}>
-          <Resize axis="monitorHeight" min={145} max={max} size={height} />
+          <Resize axis="monitorHeight" min={Math.min(145, max)} max={max} size={height} />
           <div className="detailTabs">
             <button aria-pressed={!processes} onClick={() => change(false)}>
               系统与挂载点

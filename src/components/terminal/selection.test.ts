@@ -22,3 +22,11 @@ describe('terminal selection toolbar', () => {
     expect(place(30, 23, 19)).toEqual({ left: 656, top: 386 })
   })
 })
+
+it('keeps the selection toolbar off the active input row and hides it if there is no space', () => {
+  const range = { start: { x: 1, y: 19 }, end: { x: 8, y: 19 } }
+  const pos = selectionPosition(range, 0, 80, 20, screen, bar, 19)
+  expect(pos!.top + bar.height).toBeLessThan(screen.top + 19 * 20)
+  expect(selectionPosition(range, 19, 80, 1, { ...screen, height: 20 }, bar, 0)).toBeNull()
+  expect(selectionPosition(range, 0, 80, 20, screen, bar, 25)).toEqual(place(8, 19))
+})

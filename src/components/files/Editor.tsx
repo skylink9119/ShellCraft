@@ -11,7 +11,7 @@ import type { EditFile } from '../../types/files'
 import { language } from '../../utils/files'
 import { call, failure } from '../../utils/ipc'
 import { Tool, useOS } from '../Chrome'
-import { browse, panel } from '../../stores/files'
+import { refreshDirectory } from '../../stores/files'
 
 const modes = {
   YAML: async () => (await import('@codemirror/lang-yaml')).yaml(),
@@ -113,7 +113,7 @@ export default function Editor({ id, path, close }: { id: string; path: string; 
       doc.text = text
       dirty(!v.state.doc.eq(snapshot))
       if (v.state.doc.eq(snapshot)) say('保存成功')
-      if (!panel(id).loading) void browse(id, panel(id).path, false)
+      refreshDirectory(id, path.slice(0, path.lastIndexOf('/')) || '/')
     } catch (e) {
       say(failure(e))
     } finally {

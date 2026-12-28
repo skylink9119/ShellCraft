@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { blank, type Session } from '../types/session'
 import { reconnect, useSessions } from './sessions'
-import { useFiles, browse, cancel, enqueue, panel, patchFile } from './files'
+import { useFiles, browse, cancel, enqueue, panel, patchFile, cwd, refreshDirectory } from './files'
 import { Queue } from '../components/files/Queue'
 import { sessionIdOf } from '../utils/page'
 import { needsConfirmation, visibleControls } from '../utils/controls'
@@ -155,4 +155,40 @@ it('makes hidden link and paste characters visible and scopes session ids', () =
   expect(needsConfirmation('正常文本')).toBe(false)
   expect(sessionIdOf('homeabc')).toBe('')
   expect(sessionIdOf('ssh:abc')).toBe('abc')
+})
+
+it('discards stale cwd reports when a pane closes or is replaced', () => {
+  const root = { id: 'split', axis: 'x' as const, ratio: 0.5, a: 'p', b: 'other' }
+  useSessions.setState({
+    sessions: { s: { ...session, zoomed: true, states: { p: 'ready', other: 'ready' }, root } },
+  })
+  cwd('s', 'p', '/previous')
+  cwd('s', 'other', '/live')
+  useSessions.getState().remove('s', 'p')
+  cwd('s', 'p', '/stale')
+  expect(panel('s').cwd).toEqual({ other: '/live' })
+  expect(useSessions.getState().sessions.s).toMatchObject({ zoomed: false, focus: 'other' })
+})
+
+it('does not navigate back on a late SFTP mutation or start a second conflicting listing', async () => {
+  patchFile('s', { ...listing })
+  refreshDirectory('s', '/old')
+  expect(ipc).not.toHaveBeenCalled()
+  ipc.mockResolvedValueOnce({ ...listing, path: '/new' })
+  const next = browse('s', '/new')
+  refreshDirectory('s', '/dir')
+  await next
+  expect(panel('s').path).toBe('/new')
+  expect(ipc).toHaveBeenCalledTimes(1)
+  expect(panel('s').pendingRefresh).toEqual([])
+})
+
+it('retains the original shell when splitting a maximized pane', () => {
+  useSessions.setState({ sessions: { s: { ...session, zoomed: true, states: { p: 'ready' } } } })
+  useSessions.getState().split('s', 'p', 'x')
+  const current = useSessions.getState().sessions.s!
+  expect(current.zoomed).toBe(false)
+  expect(current.states.p).toBe('ready')
+  expect(current.states[current.focus]).toBe('opening')
+  expect(current.root).toMatchObject({ a: 'p', b: current.focus })
 })

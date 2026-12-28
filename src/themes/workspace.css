@@ -831,6 +831,9 @@ dialog::backdrop {
 .terminalTab {
   background: var(--bg-canvas);
 }
+.workspace:has(> .terminalTab[data-zoomed='true']:not([hidden])) > :is(.filesPanel, .bottom) {
+  display: none;
+}
 .workspace {
   min-height: 0;
   flex-basis: 0;

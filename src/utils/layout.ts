@@ -1,6 +1,24 @@
 import type { Layout, Split } from '../types/session'
 export type Rect = { left: number; top: number; width: number; height: number }
-export function geometry(root: Layout) {
+type Size = Pick<Rect, 'width' | 'height'>
+// Room for the controls and at least one full row at the largest font setting.
+const paneSize = { width: 224, height: 136 }
+export function geometry(root: Layout, viewport?: Size) {
+  const minimums = new Map<Layout, Size>()
+  function measure(node: Layout): Size {
+    let min = paneSize
+    if (typeof node !== 'string') {
+      const a = measure(node.a),
+        b = measure(node.b)
+      min =
+        node.axis === 'x'
+          ? { width: a.width + b.width, height: Math.max(a.height, b.height) }
+          : { width: Math.max(a.width, b.width), height: a.height + b.height }
+    }
+    minimums.set(node, min)
+    return min
+  }
+  const minimum = measure(root)
   const panes: { id: string; rect: Rect }[] = [],
     bars: { split: Split; rect: Rect }[] = []
   function visit(node: Layout, r: Rect) {
@@ -8,15 +26,23 @@ export function geometry(root: Layout) {
       panes.push({ id: node, rect: r })
       return
     }
-    bars.push({ split: node, rect: r })
     const size = node.axis === 'x' ? 'width' : 'height',
       pos = node.axis === 'x' ? 'left' : 'top'
-    const first = r[size] * node.ratio
+    // Preserve the preferred ratio in the session, even when space is tight.
+    let ratio = node.ratio
+    if (viewport) {
+      const available = (Math.max(viewport[size], minimum[size]) * r[size]) / 100
+      const low = minimums.get(node.a)![size] / available
+      const high = 1 - minimums.get(node.b)![size] / available
+      ratio = Math.max(low, Math.min(high, ratio))
+    }
+    bars.push({ split: { ...node, ratio }, rect: r })
+    const first = r[size] * ratio
     visit(node.a, { ...r, [size]: first })
     visit(node.b, { ...r, [pos]: r[pos] + first, [size]: r[size] - first })
   }
   visit(root, { left: 0, top: 0, width: 100, height: 100 })
-  return { panes, bars }
+  return { panes, bars, minimum }
 }
 export function change(
   root: Layout,

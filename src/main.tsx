@@ -114,10 +114,11 @@ function App() {
     212,
     Math.min(460, size[0] - (prefs.sidebar ? Math.min(maxSide, prefs.width) : 0) - 350),
   )
-  const usable = size[1] - 245 - (casting ? 34 : 0)
+  // Leave one usable pane, including chrome and non-overlay scrollbars.
+  const usable = size[1] - 270 - (casting ? 42 : 0)
   const maxFiles = Math.max(136, usable - (expanded ? 145 : 0))
   const maxMonitor = Math.max(
-    145,
+    96,
     usable -
       (files ? Math.min(maxFiles, prefs.fileHeight) : 32) -
       (log ? Math.min(maxLog, prefs.height) : 0),

@@ -19,7 +19,8 @@ export function bindMonitor(sessionsStore: typeof useSessions) {
   return subscribeOnce(() =>
     listen<Sample>('monitor:sample', ({ payload: p }) => {
       const id = p.sessionId
-      if (!sessionsStore.getState().sessions[id]) return
+      const session = sessionsStore.getState().sessions[id]
+      if (!session || !Object.values(session.states).includes('ready')) return
       const { tracks } = useMonitor.getState(),
         prev = tracks[id]
       if (prev && p.seq <= prev.seq) return

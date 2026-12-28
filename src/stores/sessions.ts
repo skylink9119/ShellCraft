@@ -112,7 +112,7 @@ export const useSessions = create<Model>((set, get) => ({
     get().patch(id, (s) => {
       const next = uuid()
       const root = change(s.root, pane, (old) => ({ id: uuid(), axis, ratio: 0.5, a: old, b: next }))!
-      return { root, focus: next, states: { ...s.states, [next]: 'opening' } }
+      return { root, zoomed: false, focus: next, states: { ...s.states, [next]: 'opening' } }
     }),
   remove: (id, pane) => {
     const s = get().sessions[id]
@@ -126,6 +126,7 @@ export const useSessions = create<Model>((set, get) => ({
     delete states[pane]
     get().patch(id, () => ({
       root,
+      zoomed: false,
       states,
       focus: s.focus === pane ? geometry(root).panes[0]!.id : s.focus,
     }))

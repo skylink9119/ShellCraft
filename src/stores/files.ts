@@ -62,6 +62,15 @@ export async function browse(sessionId: string, path = panel(sessionId).path, ma
     }
   }
 }
+// A completed mutation must not send the user back to a directory they left.
+export function refreshDirectory(id: string, path: string) {
+  const current = panel(id)
+  if (current.loading) {
+    patchFile(id, { pendingRefresh: [...new Set([...(current.pendingRefresh ?? []), path])] })
+  } else if (current.path === path && useSessions.getState().sessions[id]) {
+    void browse(id, path, false)
+  }
+}
 export function toggleFiles(id: string) {
   const p = panel(id)
   patchFile(id, { open: !p.open })
@@ -72,7 +81,7 @@ export function toggleFiles(id: string) {
 }
 export function cwd(id: string, leaf: string, path: string) {
   const p = panel(id)
-  if (p.cwd[leaf] === path) return
+  if (!useSessions.getState().sessions[id]?.states[leaf] || p.cwd[leaf] === path) return
   patchFile(id, { cwd: { ...p.cwd, [leaf]: path } })
   if (p.open && p.follow && useSessions.getState().sessions[id]?.focus === leaf)
     void browse(id, path, false)
@@ -85,12 +94,13 @@ useSessions.subscribe(({ sessions }, prev) => {
       const panels = { ...useFiles.getState().panels }
       delete panels[id]
       useFiles.setState({ panels })
-    } else if (
-      session.focus !== prev.sessions[id]?.focus &&
-      p.follow &&
-      p.open &&
-      p.cwd[session.focus]
-    ) {
+      continue
+    }
+    if (Object.keys(p.cwd).some((leaf) => !session.states[leaf]))
+      patchFile(id, {
+        cwd: Object.fromEntries(Object.entries(p.cwd).filter(([leaf]) => session.states[leaf])),
+      })
+    if (session.focus !== prev.sessions[id]?.focus && p.follow && p.open && p.cwd[session.focus]) {
       void browse(id, p.cwd[session.focus], false)
     }
   }
@@ -132,10 +142,7 @@ export async function enqueue(job: Omit<Job, 'transferId'>) {
     }
     await call('transfer_start', { job: { sessionId: id, upload, remote, local, transferId } })
     update(id, transferId, { state: 'done' })
-    const current = panel(id)
-    if (upload && current.loading)
-      patchFile(id, { pendingRefresh: [...new Set([...(current.pendingRefresh ?? []), remote])] })
-    else if (upload && current.path === remote) void browse(id, remote, false)
+    if (upload) refreshDirectory(id, remote)
   } catch (e) {
     update(
       id,

@@ -189,7 +189,7 @@ export async function ask(
     receive({
       sessionId: id,
       requestId: answer.id,
-      seq: 1,
+      seq: (running(chat(id))?.seq ?? 0) + 1,
       code: typeof e === 'string' ? e : 'AI_CONNECT',
       retryable: true,
     })
@@ -212,6 +212,8 @@ useSessions.subscribe(({ sessions }, prev) => {
   if (sessions === prev.sessions) return
   for (const id of Object.keys(ai().chats)) {
     if (id !== 'test' && !sessions[id]) {
+      const pending = running(chat(id))
+      if (pending) cancelled.delete(pending.id)
       const chats = { ...ai().chats }
       delete chats[id]
       useAI.setState({ chats })

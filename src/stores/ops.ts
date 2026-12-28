@@ -1,3 +1,4 @@
+import { canFocusTerminal } from '../utils/literalInput'
 import { sessionIdOf } from '../utils/page'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -59,7 +60,12 @@ useWorkspace.subscribe((s, prev) => {
   if (s.page !== prev.page) check()
 })
 export function focusTerminal() {
-  requestAnimationFrame(() => terminals.get(active()?.focus ?? '')?.focus())
+  const id = active()?.focus
+  if (!id) return
+  const endpoint = terminals.get(id)
+  requestAnimationFrame(() => {
+    if (active()?.focus === id && terminals.get(id) === endpoint && canFocusTerminal()) endpoint?.focus()
+  })
 }
 export function targets() {
   const { broadcast } = useOps.getState(),

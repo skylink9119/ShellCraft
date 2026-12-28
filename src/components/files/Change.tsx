@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { Entry, Change } from '../../types/files'
 import { Modal } from '../ops/Shared'
 import { call, failure } from '../../utils/ipc'
-import { browse } from '../../stores/files'
+import { refreshDirectory } from '../../stores/files'
 
 export type Action = { op: 'mkdir' | 'touch' } | { op: 'delete' | 'chmod' | 'rename'; entry: Entry }
 const names = {
@@ -43,7 +43,7 @@ export function ChangeDialog({
     try {
       await call('sftp_modify', { sessionId: id, path, changeRequest })
       close()
-      void browse(id, path, false)
+      refreshDirectory(id, path)
     } catch (e) {
       fail(failure(e))
     } finally {

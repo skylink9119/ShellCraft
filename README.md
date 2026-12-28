@@ -1,10 +1,17 @@
-# ShellCraft · v0.6.6
+# ShellCraft · v0.6.7
 
 ShellCraft 是一款面向 macOS、Windows 和 Linux 的开源桌面 SSH 客户端。可以在同一个工作区管理会话、分屏运行终端、通过 SFTP 编辑远程文件、查看主机监控和配置端口转发。AI 助手按需启用。
 
 [Code signing policy / 代码签名政策](CODE_SIGNING.md) · [隐私政策 / Privacy Policy](PRIVACY.md) · [从源码启动](#从源码启动) · [打包说明](#三端打包与交付) · [三平台检查结果](https://github.com/skylink9119/ShellCraft/actions/workflows/check.yml)
 
 [0.6.2 复审与历次修复记录](docs/audit-fixes.md)　·　[MIT 许可证](LICENSE)　·　[架构设计与目录树](docs/architecture.md)　·　[Tauri IPC 契约与 AI 流式事件](docs/ipc.md)　·　[三端检查工作流](.github/workflows/check.yml)　·　[安装包工作流](.github/workflows/release.yml)
+
+## 0.6.7 更新
+
+- 修复终端底行和最右列可能被裁切的问题。拖动分屏、展开监控、SFTP 或活动日志时，终端按实际可用区域重新计算行列。
+- 点击终端标题栏的「最大化当前终端」可临时收起其他分屏和底部面板。点击「还原终端布局」恢复原布局，连接保持打开。
+- 查找栏不再覆盖终端正文，选区工具栏避开光标。连接就绪时保留正在编辑的输入框焦点。
+- 修复文件操作完成后可能跳回旧目录的问题，清理关闭会话后迟到的监控和 AI 事件。详见[审计与回归记录](docs/audit-0.6.7.md)。
 
 ## 0.6.6 更新
 

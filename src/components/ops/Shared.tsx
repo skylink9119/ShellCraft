@@ -9,7 +9,14 @@ export function Modal({ children, close }: { children: ReactNode; close: () => v
     return () => d.close()
   }, [])
   return (
-    <dialog className="sessionDialog opsDialog" ref={ref} onCancel={close}>
+    <dialog
+      className="sessionDialog opsDialog"
+      ref={ref}
+      onCancel={(event) => {
+        event.preventDefault()
+        close()
+      }}
+    >
       {children}
     </dialog>
   )

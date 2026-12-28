@@ -22,11 +22,23 @@ export function SelectionTools({ terminal, copy, copied, explain, close }: Props
       const range = terminal.getSelectionPosition()
       const box = screen!.getBoundingClientRect()
       const origin = pane.getBoundingClientRect()
-      const pos = range && selectionPosition(
-        range, terminal.buffer.active.viewportY, terminal.cols, terminal.rows,
-        { left: box.left - origin.left, top: box.top - origin.top, width: box.width, height: box.height },
-        bar.getBoundingClientRect(),
-      )
+      const buffer = terminal.buffer.active
+      const pos =
+        range &&
+        selectionPosition(
+          range,
+          terminal.buffer.active.viewportY,
+          terminal.cols,
+          terminal.rows,
+          {
+            left: box.left - origin.left,
+            top: box.top - origin.top,
+            width: box.width,
+            height: box.height,
+          },
+          bar.getBoundingClientRect(),
+          buffer.baseY + buffer.cursorY - buffer.viewportY,
+        )
       bar.style.visibility = pos ? 'visible' : 'hidden'
       if (pos) {
         bar.style.left = pos.left + 'px'
@@ -38,6 +50,7 @@ export function SelectionTools({ terminal, copy, copied, explain, close }: Props
     observer.observe(bar)
     const listeners = [
       terminal.onScroll(place),
+      terminal.onCursorMove(place),
       terminal.onResize(place),
       terminal.onSelectionChange(place),
     ]
@@ -49,10 +62,16 @@ export function SelectionTools({ terminal, copy, copied, explain, close }: Props
   }, [terminal])
 
   return (
-    <div ref={ref} className="aiSelection" role="toolbar" aria-label="选区操作"
-      onPointerDown={(event) => event.preventDefault()}>
+    <div
+      ref={ref}
+      className="aiSelection"
+      role="toolbar"
+      aria-label="选区操作"
+      onPointerDown={(event) => event.preventDefault()}
+    >
       <button className="selectionCopy" onClick={copy} aria-live="polite">
-        {copied ? <Check /> : <Copy />}{copied ? '已复制' : '复制'}
+        {copied ? <Check /> : <Copy />}
+        {copied ? '已复制' : '复制'}
       </button>
       <button title="AI 解释输出" aria-label="AI 解释输出" onClick={() => explain('explain')}>
         <Sparkles />

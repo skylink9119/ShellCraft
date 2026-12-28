@@ -33,6 +33,7 @@ export type ForwardSpec = {
 }
 export type Forward = ForwardSpec & { id: string; clientId?: string }
 export type Session = {
+  zoomed?: boolean
   offline?: boolean
   retrying?: boolean
   reconnectError?: string

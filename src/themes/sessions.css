@@ -433,10 +433,25 @@ summary {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
-  overflow: hidden;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
-.pane {
+.paneGrid {
   position: absolute;
+  inset: 0;
+}
+.paneSlot {
+  position: absolute;
+}
+/* A tall pane next to a stack of short ones must still fit the visible viewport. */
+.pane {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  max-width: var(--pane-max-width, 100%);
+  max-height: var(--pane-max-height, 100%);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -485,15 +500,19 @@ summary {
   height: 14px;
 }
 .ptyHost {
+  position: relative;
   min-height: 0;
   flex: 1;
   overflow: hidden;
   user-select: text;
   -webkit-user-select: text;
-  padding: var(--space-2) 10px var(--space-1) var(--space-3);
+  /* FitAddon reads this element's computed size, including border-box padding.
+     Keep the gutters outside its measuring area on both axes. */
+  margin: var(--space-2) 10px var(--space-2) var(--space-3);
 }
 .ptyHost .xterm {
-  height: 100%;
+  position: absolute;
+  inset: 0;
 }
 .ptyHost .xterm-viewport {
   scrollbar-width: thin;
@@ -517,8 +536,7 @@ summary {
 .ptyWaiting,
 .ptyError,
 .findBar {
-  position: absolute;
-  z-index: 2;
+  flex: none;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
@@ -527,13 +545,15 @@ summary {
   font-size: var(--size-sm);
 }
 .ptyWaiting {
+  position: absolute;
   top: 43px;
   left: 10px;
   color: var(--text-muted);
 }
 .ptyError {
-  bottom: 12px;
-  left: 12px;
+  max-height: 38%;
+  overflow: auto;
+  overflow-wrap: anywhere;
   gap: 10px;
   color: var(--status-danger);
 }
@@ -541,14 +561,19 @@ summary {
   white-space: nowrap;
 }
 .findBar {
-  top: 38px;
-  right: 6px;
-  max-width: 98%;
+  order: -1;
+  height: 36px;
+  padding: 3px 6px;
+  justify-content: flex-end;
   gap: 2px;
+  border-radius: 0;
+  background: var(--bg-chrome);
+  box-shadow: none;
 }
 .findBar input {
   padding: var(--space-1) var(--space-2);
-  width: 160px;
+  min-width: 0;
+  width: min(280px, 100%);
 }
 .findBar input.missed {
   outline: 1px solid var(--status-danger);
@@ -688,7 +713,7 @@ select,
     display: none;
   }
   .ptyHost {
-    padding: 6px 6px 3px 8px;
+    margin: 6px 6px 6px 8px;
   }
 }
 @container (max-width:240px) {
@@ -698,7 +723,8 @@ select,
   .paneHead .dot {
     display: none;
   }
-  .paneHead .tool {
+  .paneHead .tool,
+  .findBar .tool {
     width: 19px;
   }
 }
